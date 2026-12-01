@@ -11,7 +11,7 @@ The four post-launch readings of `/glossary`, with the same definitions each tim
 | Checkpoint | Run on | Window (Pacific days) | Filed in | Status |
 |---|---|---|---|---|
 | Launch + 7 days | Thu 2026-11-05 | 2026-10-29 – 2026-11-04 (7 days) | `2026-12.md` | filed in `2026-12.md` (#229); Search Console cells final, re-read 2026-11-09 |
-| Launch + 28 days | Thu 2026-11-26 | 2026-10-29 – 2026-11-25 (28 days) | `2026-12.md` | pending |
+| Launch + 28 days | Thu 2026-11-26 | 2026-10-29 – 2026-11-25 (28 days) | `2026-12.md` | reads A–E complete November 30–December 1, recorded locally for review |
 | Launch + 56 days | Thu 2026-12-24 | 2026-10-29 – 2026-12-23 (56 days) | `2027-01.md` | pending |
 | Launch + 90 days | Wed 2027-01-27 | 2026-10-29 – 2027-01-26 (90 days) | `2027-02.md` | pending |
 
@@ -139,7 +139,7 @@ Then the actions, as issue links: anything broken, a dimension that needs regist
 
 ## Launch + 28 days: 2026-11-26
 
-**Status: pending.** Window 2026-10-29 – 2026-11-25, the same length as the prelaunch baseline. Reads: A, B, C, D, E.
+**Reads A–E complete, recorded locally for review on 2026-12-01.** The [L+28 report](2026-12.md#glossary-checkpoint-launch--28-days-167) uses the fixed 2026-10-29 – 2026-11-25 window and equal-length prelaunch baseline. Extraction ran November 30–December 1. Search Console showed November 25 complete. URL Inspection returned a temporary processing error for sitemap attribution. The submitted sitemap and indexation checks succeeded.
 
 | Table | Source |
 |---|---|
@@ -149,7 +149,7 @@ Then the actions, as issue links: anything broken, a dimension that needs regist
 | Landing visits, engaged sessions, event counts, the four rates, zero-result rate by category | D |
 | Leads landing on `/glossary` | E |
 
-#168 may start once this section is filed (its gate). Record that the gate is met, not that #168 has started.
+The owner approved the eight expansion batches before L+28. All 166 terms were live from 2026-11-12 at 12:56 PST. L+56 and L+90 will measure the published inventory. [Release record for #168](https://github.com/soleman23/golowebsite/issues/168#issuecomment-6835774016)
 
 ## Launch + 56 days: 2026-12-24
 
