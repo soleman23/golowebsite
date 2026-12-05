@@ -78,7 +78,7 @@ function configure(measurementId: string) {
  * Swiss visits.
  */
 function configureClarity() {
-  if (!window.clarity) {
+  if (typeof window.clarity !== "function") {
     // Clarity's tag drains `clarity.q`; like gtag, it expects Arguments objects.
     const q: unknown[] = [];
     window.clarity = Object.assign(

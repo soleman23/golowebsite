@@ -32,7 +32,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          # Reads .nvmrc, so the Node version can't drift from what the VPS runs.
+          # Reads .nvmrc; keep the hPanel production runtime aligned with it.
           node-version-file: .nvmrc
           cache: npm
 
@@ -69,6 +69,10 @@ jobs:
         if: '!cancelled()'
         run: npm run lint:content
 
+      - name: Analytics preference tests
+        if: '!cancelled()'
+        run: npm run test:analytics
+
       # Lead attribution: the link dictionary and the landingSource rule
       # (scripts/test-attribution.mjs). Hermetic, no database.
       - name: Attribution tests
@@ -100,6 +104,11 @@ jobs:
       - name: Rules tests
         if: '!cancelled()'
         run: npm run test:rules
+
+      # Offline fixtures exercise the source checker without contacting the R&A.
+      - name: Rules source checker tests
+        if: '!cancelled()'
+        run: npm run test:rules-sources
 
       # Runs even if lint failed, so one push surfaces every problem at once
       # instead of trickling them out over three round-trips.

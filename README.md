@@ -5,7 +5,7 @@ Production-ready marketing site for **GoLo**, the golf-betting scorekeeper app
 TypeScript + CSS Modules**, with **Prisma + Postgres (Supabase)** for the
 database and a real **SMS** endpoint for the hero "text me the link" form.
 
-- Single long-scroll landing page + `/privacy` and `/contact` pages
+- Landing page, feature and game guides, blog, glossary, Rules Center, and legal/contact pages
 - Working contact form and phone-lead capture (stored in Postgres)
 - SMS via Twilio, with a safe **stub mode** when no credentials are set
 - No hardcoded secrets, ports, or domains — everything is env-driven
@@ -27,7 +27,7 @@ database and a real **SMS** endpoint for the hero "text me the link" form.
 ## 1. Install
 
 ```bash
-npm install
+npm ci
 ```
 
 `postinstall` runs `prisma generate` automatically.
@@ -43,11 +43,14 @@ cp .env.example .env
 Minimum to run locally: set `DATABASE_URL` and `DIRECT_URL`. Everything else
 has safe fallbacks. See **Environment variables** below.
 
-## 3. Set up the database
+## 3. Use the existing database
 
-```bash
-npm run db:push         # syncs prisma/schema.prisma to the database (creates tables)
-```
+The local `.env` points to the existing website database. Installing dependencies
+and generating Prisma do not change its data or schema. Do not run `db:push`,
+migrations, or test submissions against it without authorization.
+
+For a new, explicitly provisioned development database only, `npm run db:push`
+creates the tables from `prisma/schema.prisma`.
 
 ## 4. Run locally (development)
 
@@ -55,7 +58,8 @@ npm run db:push         # syncs prisma/schema.prisma to the database (creates ta
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. Reuse an existing preview if port 3000 is occupied.
+Stop the dev server before a production build; both write to `.next`.
 
 ## 5. Build & run (production)
 
@@ -73,7 +77,9 @@ npm start               # next start -p ${PORT:-3000}
 | `npm run dev`       | Start the dev server with hot reload                    |
 | `npm run build`     | Generate Prisma client, then build for production       |
 | `npm start`         | Start the production server on `$PORT` (default 3000)   |
-| `npm run lint`      | ESLint (`next lint`)                                     |
+| `npm run lint`      | ESLint CLI + filter CSS and content checks                                     |
+| `npm test`        | Offline regression suites; no database or notifications |
+| `npm run check:cron` | Verify the cron script in the standalone build |
 | `npm run typecheck` | TypeScript type-check, no emit                          |
 | `npm run db:push`   | Sync `schema.prisma` to the database (creates/updates tables) |
 | `npm run db:studio` | Open Prisma Studio to inspect data                      |
@@ -321,7 +327,8 @@ no notification email is sent. Get a key at [resend.com](https://resend.com)
 2. **Project Settings → Database** → copy both connection strings:
    - **Pooled** (port `6543`, `?pgbouncer=true`) → `DATABASE_URL`
    - **Direct** (port `5432`) → `DIRECT_URL`
-3. Run `npm run db:push` to create the tables from the schema.
+3. Only for a new development database, run `npm run db:push` to create the tables.
+   Changes to the existing website database need explicit authorization.
 
 Models:
 
@@ -340,78 +347,23 @@ To switch engines (e.g. to MySQL on Hostinger), change `provider` in
 
 ---
 
-## Deploying to a Hostinger VPS via GitHub
+## Hosting and deployment
 
-This project runs as a **Node.js server** (`npm start`) behind an Nginx reverse
-proxy, kept alive by PM2. Run these over SSH on the VPS.
+Production runs on **Hostinger managed Node.js hosting**, connected to
+`soleman23/golowebsite`. Every merge or push to `main` builds and deploys the
+website. Use a task branch for changes; pushing or deploying needs authorization.
 
-**1. Install Node 24 + git**
-```bash
-apt update && apt upgrade -y
-curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
-apt install -y nodejs git nginx
-npm install -g pm2
-```
+- Set Node **24.x** in hPanel → golo.golf → Settings. `.nvmrc` controls local
+  development and CI, but does not change hPanel's runtime.
+- Hostinger builds with `npm run build`, which generates Prisma and the Next.js
+  standalone output. It does **not** apply database schema changes.
+- Apply any authorized schema change before deploying code that depends on it.
+- `.github/workflows/ci.yml` validates lint, types, offline tests, the production
+  build, and the standalone cron script. It does not deploy.
+- Hosting settings, domains, and environment changes are separate authorized tasks.
 
-**2. Clone + configure**
-```bash
-mkdir -p /var/www && cd /var/www
-git clone https://github.com/soleman23/golowebsite.git
-cd golowebsite
-nano .env            # paste DATABASE_URL, DIRECT_URL, NEXT_PUBLIC_* (see Env vars)
-```
-
-**3. Build, create tables, start**
-```bash
-npm ci
-npm run build
-npm run db:push                        # creates DB tables from schema
-pm2 start ecosystem.config.js          # starts the app (name "golo", port 3000)
-pm2 save && pm2 startup                # run the printed command to persist on reboot
-curl http://localhost:3000/api/health  # -> {"status":"ok",...}
-```
-
-**4. Nginx reverse proxy** — put this in `/etc/nginx/sites-available/golo`
-(replace the domain), then symlink to `sites-enabled/`, `nginx -t`, and
-`systemctl reload nginx`:
-```nginx
-server {
-    listen 80;
-    server_name yourdomain.com www.yourdomain.com;
-    location / {
-        proxy_pass http://localhost:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        # Appends the client's address last: the newsletter rate limit keys on
-        # the last X-Forwarded-For entry (lib/subscribeGuard.ts).
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_cache_bypass $http_upgrade;
-    }
-}
-```
-
-**5. DNS + SSL + firewall**
-```bash
-# Point A records @ and www at the VPS IP in your DNS first, then:
-apt install -y certbot python3-certbot-nginx
-certbot --nginx -d yourdomain.com -d www.yourdomain.com
-ufw allow OpenSSH && ufw allow 'Nginx Full' && ufw enable
-```
-
-**Redeploys** — one command on the VPS (pull, install, build, zero-downtime reload):
-```bash
-cd /var/www/golowebsite && npm run deploy
-npm run deploy -- --db       # same, but also runs db:push (only if the schema changed)
-```
-
-**Health check:** point any uptime monitor at `GET /api/health`.
-
-> `next.config.mjs` uses `output: "standalone"`. On a VPS the simplest run is
-> `npm start` (used above); the standalone bundle is also emitted under
-> `.next/standalone/` if you later want a minimal-footprint run.
+`scripts/deploy.sh` and `ecosystem.config.js` are legacy VPS/PM2 helpers, not the
+managed-hosting deployment path. Do not use `npm run deploy` for golo.golf.
 
 ---
 
@@ -421,15 +373,20 @@ npm run deploy -- --db       # same, but also runs db:push (only if the schema c
 |---|---|---|
 | `/` | static | landing page; keeps section ids `#top` `#features` `#games` `#how` `#get` `#faq` |
 | `/features` | static | |
-| `/games` | dynamic | `?filter=` is resolved server-side so every card ships in the HTML |
+| `/how-it-works` | static | setup, scoring, and settlement walkthrough |
+| `/about` | static | product background |
+| `/games` | static | all cards ship in HTML; URL-backed filters apply before paint |
 | `/games/[slug]` | SSG | one page per key in `gameDetail.ts` |
+| `/games/chooser` | static | side-game recommendations from URL inputs |
+| `/glossary` | static | searchable golf terms |
+| `/rules` | static | Rules Center, with topic and search inputs |
 | `/faq` | static | |
 | `/contact` | static | |
-| `/blog` | dynamic | `?topic=` resolved server-side, same reason as `/games` |
+| `/blog` | static | all posts ship in HTML; URL-backed topic filters apply before paint |
 | `/blog/[slug]` | SSG | one page per **published** post |
 | `/privacy` | static | |
 | `/terms` | static | indexed only when `NEXT_PUBLIC_TERMS_PUBLISHED=true` |
-| `/cookies` | static | reviewable draft; unpublished by default |
+| `/cookies` | static | published cookie policy |
 | `/acceptable-use` | static | reviewable draft; unpublished by default |
 | `/delete-account` | static | public account-deletion guide |
 
