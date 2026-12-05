@@ -321,7 +321,8 @@ export function applyAnalyticsState(
  * describes what Microsoft's terms allow.
  */
 export function grantClarity(): void {
-  if (!window.clarity) return;
+  // An element with id="clarity" is also exposed on window by browsers.
+  if (typeof window.clarity !== "function") return;
   // Stopped earlier on this page without a reload (a decline storage
   // couldn't save): start it again before granting.
   if (window.__goloClarityStopped) {
@@ -339,7 +340,8 @@ export function grantClarity(): void {
  * which is the one certain way to end both trackers.
  */
 function stopClarity(): void {
-  if (!window.clarity || window.__goloClarityStopped) return;
+  // The privacy page has an id="clarity" section, not a tracker function.
+  if (typeof window.clarity !== "function" || window.__goloClarityStopped) return;
   window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
   window.clarity("consent", false);
   window.clarity("stop");

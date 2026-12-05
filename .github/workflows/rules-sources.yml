@@ -62,8 +62,8 @@ jobs:
           echo "status=$status" >> "$GITHUB_OUTPUT"
 
       # The offline tests, so a check that has stopped reporting can't pass
-      # quietly here (ci.yml doesn't run them). After the live check, and the
-      # issue steps run whatever this does.
+      # quietly here. CI also runs these on every pull request.
+      # The issue steps run whatever this self-test does.
       - name: Self-test the check
         if: ${{ !cancelled() }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-rules-sources.mjs
