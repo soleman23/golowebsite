@@ -80,7 +80,7 @@ const roster = {
     name: "Overall Match",
     rule: "One 18-hole match, with presses from 2 down.",
     desc: "One match over all eighteen holes, for one amount. Go 2 down and you can press for two, three or four times that.",
-    how: "Win more holes than your opponent over the round. Two down? Press: a new match from the next hole to the 18th.",
+    how: "Win more holes than your opponent over the round. Two down? Press: a new match from the next hole to be played through the 18th.",
     players: "2–12 players",
     format: "1 match + presses",
     tags: ["match"],
