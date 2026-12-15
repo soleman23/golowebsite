@@ -638,7 +638,11 @@ for (const [section, served] of [
   }
 }
 
-/* A top-level page missing from the first allow-list reports as "(other path)". */
+/*
+ * A top-level page missing from the first allow-list reports as "(other path)".
+ * Route groups "(…)" and private folders "_…" aren't URL segments; dynamic
+ * "[…]" segments can't be listed by name, so they're left to the fallback.
+ */
 {
   const allow = leadsSql.match(/'\^\/\(([a-z0-9|-]+)\)\?\$'/);
   if (!allow) {
@@ -648,7 +652,7 @@ for (const [section, served] of [
     const line = lineAt(leadsSql, allow.index);
     const topLevel = ["app", "app/(content)"].flatMap((dir) =>
       readdirSync(join(root, dir)).filter(
-        (name) => !name.startsWith("(") && existsSync(join(root, dir, name, "page.tsx")),
+        (name) => !/^[([_]/.test(name) && existsSync(join(root, dir, name, "page.tsx")),
       ),
     );
     for (const name of topLevel.filter((n) => !allowed.includes(n))) {
