@@ -638,6 +638,25 @@ for (const [section, served] of [
   }
 }
 
+/* A top-level page missing from the first allow-list reports as "(other path)". */
+{
+  const allow = leadsSql.match(/'\^\/\(([a-z0-9|-]+)\)\?\$'/);
+  if (!allow) {
+    report(LEADS_SQL, 1, "no top-level landing-path allow-list found");
+  } else {
+    const allowed = allow[1].split("|");
+    const line = lineAt(leadsSql, allow.index);
+    const topLevel = ["app", "app/(content)"].flatMap((dir) =>
+      readdirSync(join(root, dir)).filter(
+        (name) => !name.startsWith("(") && existsSync(join(root, dir, name, "page.tsx")),
+      ),
+    );
+    for (const name of topLevel.filter((n) => !allowed.includes(n))) {
+      report(LEADS_SQL, line, `/${name} is a page but not in the top-level allow-list`);
+    }
+  }
+}
+
 /* ------------------------------------------------------------- vocabulary */
 
 /**
