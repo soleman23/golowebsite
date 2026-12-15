@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFoundContent } from "@/lib/content";
 import { Icon } from "@/components/ui/Icon";
 import styles from "./not-found.module.css";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: notFoundContent.metaTitle };
 
 export default function NotFound() {
   return (
