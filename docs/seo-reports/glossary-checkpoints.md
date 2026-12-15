@@ -11,7 +11,7 @@ The four post-launch readings of `/glossary`, with the same definitions each tim
 | Checkpoint | Run on | Window (Pacific days) | Filed in | Status |
 |---|---|---|---|---|
 | Launch + 7 days | Thu 2026-11-05 | 2026-10-29 – 2026-11-04 (7 days) | `2026-12.md` | filed in `2026-12.md` (#229); Search Console cells final, re-read 2026-11-09 |
-| Launch + 28 days | Thu 2026-11-26 | 2026-10-29 – 2026-11-25 (28 days) | `2026-12.md` | reads A–E complete November 30–December 1, recorded locally for review |
+| Launch + 28 days | Thu 2026-11-26 | 2026-10-29 – 2026-11-25 (28 days) | `2026-12.md` | filed in `2026-12.md` (#PRNUM) on 2026-12-15; read November 30–December 1, late against the 2026-11-26 run date |
 | Launch + 56 days | Thu 2026-12-24 | 2026-10-29 – 2026-12-23 (56 days) | `2027-01.md` | pending |
 | Launch + 90 days | Wed 2027-01-27 | 2026-10-29 – 2027-01-26 (90 days) | `2027-02.md` | pending |
 
@@ -139,7 +139,7 @@ Then the actions, as issue links: anything broken, a dimension that needs regist
 
 ## Launch + 28 days: 2026-11-26
 
-**Reads A–E complete, recorded locally for review on 2026-12-01.** The [L+28 report](2026-12.md#glossary-checkpoint-launch--28-days-167) uses the fixed 2026-10-29 – 2026-11-25 window and equal-length prelaunch baseline. Extraction ran November 30–December 1. Search Console showed November 25 complete. URL Inspection returned a temporary processing error for sitemap attribution. The submitted sitemap and indexation checks succeeded.
+**Filed in `2026-12.md` (#PRNUM) on 2026-12-15; reads A–E were recorded on 2026-12-01.** The [L+28 report](2026-12.md#glossary-checkpoint-launch--28-days-167) uses the fixed 2026-10-29 – 2026-11-25 window and equal-length prelaunch baseline. Extraction ran November 30–December 1. Search Console showed November 25 complete. URL Inspection returned a temporary processing error for sitemap attribution. The submitted sitemap and indexation checks succeeded.
 
 | Table | Source |
 |---|---|

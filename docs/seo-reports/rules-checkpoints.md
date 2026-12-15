@@ -8,8 +8,8 @@ The four post-launch readings of `/rules`, with the same definitions each time (
 
 | Checkpoint | Run on | Window (Pacific days) | Filed in | Status |
 |---|---|---|---|---|
-| Launch + 7 days | 2026-11-14 | 2026-11-07 – 2026-11-13 (7 days) | `2026-12.md` | filed in `2026-12.md` (branch docs/248-rules-l7, not merged) |
-| Launch + 28 days | 2026-12-05 | 2026-11-07 – 2026-12-04 (28 days) | `2027-01.md` | scheduled |
+| Launch + 7 days | 2026-11-14 | 2026-11-07 – 2026-11-13 (7 days) | `2026-12.md` | filed in `2026-12.md` (#311, merged 2026-11-17; follow-up #312) |
+| Launch + 28 days | 2026-12-05 | 2026-11-07 – 2026-12-04 (28 days) | `2027-01.md` | partly filed in `2027-01.md` (#PRNUM): read E on 2026-12-15; A–D pending an owner read |
 | Launch + 56 days | 2027-01-02 | 2026-11-07 – 2027-01-01 (56 days) | `2027-02.md` | scheduled |
 | Launch + 90 days | 2027-02-05 | 2026-11-07 – 2027-02-04 (90 days) | `2027-03.md` | scheduled |
 
@@ -163,7 +163,7 @@ Official links: the latest run of the monthly `rules-sources` workflow (`docs/ru
 
 ## Launch + 7 days
 
-**Status: filed in `2026-12.md` on 2026-11-14 (branch docs/248-rules-l7, not merged).** Window L – L+6. Reads: C, F, D (events firing and custom definitions only), B (first impression only).
+**Status: filed in `2026-12.md` on 2026-11-14 (#311, merged 2026-11-17).** Window L – L+6. Reads: C, F, D (events firing and custom definitions only), B (first impression only).
 
 | Check | Expected | Result (date checked) |
 |---|---|---|
@@ -184,7 +184,7 @@ Then the actions, as issue links: anything broken, a dimension missing from the 
 
 ## Launch + 28 days
 
-**Status: scheduled.** Window L – L+27, the same length as the baseline. Reads: A, B, C, D, E.
+**Status: late, partly filed.** Window L – L+27, the same length as the baseline. Reads: A, B, C, D, E. Read E ran on 2026-12-15 and is in `2027-01.md`. A–D wait on the owner's Search Console and GA4 and keep this window. Before 2026-12-15, `leads.sql` didn't list `/rules`, so a lead landing there would have shown as "(other path)" (#315).
 
 | Table | Source |
 |---|---|
