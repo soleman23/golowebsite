@@ -478,6 +478,12 @@ const skins: GameDetailCopy = {
 // src/components/scoring/PressSheet.jsx keeps the original running or closes
 // it through the hole.
 //
+// The start-hole and close wording follows GOLO-382 (golo#1205, merged to
+// staging as fb4998f): startOptionsFor starts a press on an unplayed hole on
+// screen when the side was already 2 down, otherwise on the next hole, asks
+// "Has hole N been played?" when a side has no score there, and a close
+// settles through startHole - 1. Not yet checked against a production build.
+//
 // The worked example was entered hole by hole through that build's own UI
 // (local-only, no account) on 2026-11-03: Lost Tracks, Tournament tees, Match
 // Play, Gross, a $5 Overall Match, Mike scoring against Tom. Every amount is
