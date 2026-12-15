@@ -40,11 +40,11 @@ Store links: check the App Store and Google Play destinations in `lib/siteConfig
 
 | Date | What | Window | Files in |
 |---|---|---|---|
-| 2026-12-24 | Glossary L+56 (#167) | 2026-10-29 – 2026-12-23 | `2027-01.md` |
-| 2027-01-02 | Rules Center L+56 (#248) | 2026-11-07 – 2027-01-01 | `2027-02.md` |
+| 2026-12-24 | Glossary L+56 (#167; gates #169, with #78's plan) | 2026-10-29 – 2026-12-23 | `2027-01.md` |
+| 2027-01-02 | Rules Center L+56 (#248; gates #249 on Search Console demand) | 2026-11-07 – 2027-01-01 | `2027-02.md` |
 | 2027-01-01 – 07 | December SEO/AIO report | 2026-12-01 – 31 | `2027-01.md` |
-| 2027-01-27 | Glossary L+90 and owner decision (#167; gates #169, #170) | 2026-10-29 – 2027-01-26 | `2027-02.md` |
-| 2027-02-05 | Rules Center L+90 and owner decision (#248; gates #249, #250) | 2026-11-07 – 2027-02-04 | `2027-03.md` |
+| 2027-01-27 | Glossary L+90 and owner decision (#167; gates #170) | 2026-10-29 – 2027-01-26 | `2027-02.md` |
+| 2027-02-05 | Rules Center L+90 and owner decision (#248). #250 waits for #249 and UX evidence from #248 | 2026-11-07 – 2027-02-04 | `2027-03.md` |
 | Monthly, 8th | `Rules sources` workflow; quarterly review issue in Jan, Apr, Jul, Oct | | issues |
 
 A late run keeps its window and records the day it ran. Search Console days are Pacific; `leads.sql` bounds are UTC midnights, so a window's edges differ by 7–8 hours between the two.
