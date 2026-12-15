@@ -9,7 +9,7 @@ The four post-launch readings of `/rules`, with the same definitions each time (
 | Checkpoint | Run on | Window (Pacific days) | Filed in | Status |
 |---|---|---|---|---|
 | Launch + 7 days | 2026-11-14 | 2026-11-07 – 2026-11-13 (7 days) | `2026-12.md` | filed in `2026-12.md` (#311, merged 2026-11-17; follow-up #312) |
-| Launch + 28 days | 2026-12-05 | 2026-11-07 – 2026-12-04 (28 days) | `2027-01.md` | partly filed in `2027-01.md` (#PRNUM): read E on 2026-12-15; A–D pending an owner read |
+| Launch + 28 days | 2026-12-05 | 2026-11-07 – 2026-12-04 (28 days) | `2027-01.md` | partly filed in `2027-01.md` (#316): read E on 2026-12-15; A–D pending an owner read |
 | Launch + 56 days | 2027-01-02 | 2026-11-07 – 2027-01-01 (56 days) | `2027-02.md` | scheduled |
 | Launch + 90 days | 2027-02-05 | 2026-11-07 – 2027-02-04 (90 days) | `2027-03.md` | scheduled |
 
