@@ -6,6 +6,11 @@ The four post-launch readings of `/rules`, with the same definitions each time (
 
 **Status on 2026-11-07:** live since 11:05 PST. No checkpoint is due yet. Indexing was requested at about 11:09 PST, and the sitemap was resubmitted the same day.
 
+**Status on 2026-12-15:**
+- Launch + 7 is filed.
+- Launch + 28 is late and partly filed: read E only. Reads A–D wait for the owner's dashboard session listed on #316.
+- Launch + 56 runs on 2027-01-02.
+
 | Checkpoint | Run on | Window (Pacific days) | Filed in | Status |
 |---|---|---|---|---|
 | Launch + 7 days | 2026-11-14 | 2026-11-07 – 2026-11-13 (7 days) | `2026-12.md` | filed in `2026-12.md` (#311, merged 2026-11-17; follow-up #312) |
