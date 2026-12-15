@@ -48,7 +48,7 @@ GitHub (issues, milestones, PRs, review threads) is the shared record. Decisions
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-Use the Node major in `.nvmrc` (24); CI and production build on it. Run `npm run typecheck` after code changes and the build for anything that affects compilation, routing or configuration. Stop `npm run dev` (http://localhost:3000, `golo-dev` in `.claude/launch.json`) before a build; both use `.next`. Reinstall with `npm ci`, keeping `package-lock.json`, then `npm exec prisma generate`. For visual changes, also check 320, 760, 1100 and 1440 px and tab through for the lime focus ring. Report only tests that actually ran.
+Use the Node major in `.nvmrc` (24); CI and production build on it. Run `npm run typecheck` after code changes and the build for anything that affects compilation, routing or configuration. Stop `npm run dev` (http://localhost:3000, `golo-dev` in `.claude/launch.json`) before a build; both use `.next`. If port 3000 is taken, find what holds it and reuse that preview rather than starting a second one. Reinstall with `npm ci`, keeping `package-lock.json`, then `npm exec prisma generate`. For visual changes, also check 320, 760, 1100 and 1440 px and tab through for the lime focus ring. Report only tests that actually ran.
 
 ## Review
 
