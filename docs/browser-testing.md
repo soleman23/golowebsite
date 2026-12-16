@@ -36,7 +36,9 @@ The browser build keeps Next's compiler cache at `.browser-work/.next/cache`. A 
 
 A changed footer line was present in 216 built files, including `index.html`, on a build that reused the cache. Restoring the source and building again removed it. The cache does not replace the source copy.
 
-GitHub Actions restores that cache with a key of OS, architecture, the lockfile, and the app source and build config (`app`, `components`, `lib`, `middleware.ts`, `next.config.mjs`, `prisma/schema.prisma`). A miss falls back to the same OS, architecture, and lockfile, then Next rebuilds changed modules. The Playwright browser download is cached separately with a key of OS, architecture, and the lockfile. The lockfile hash changes when the pinned Playwright version changes. A missing cache only makes the step download or compile again. It cannot skip the tests or mark them passed.
+GitHub Actions restores that cache with a key of OS, architecture, the lockfile hash, then a hash of the app source and build config (`app`, `components`, `lib`, `middleware.ts`, `next.config.mjs`, `prisma/schema.prisma`). The lockfile hash leads so a source edit can restore the previous cache for the same lockfile. Next still rebuilds changed modules from that cache. The Playwright browser download is cached separately with a key of OS, architecture, and the lockfile. The lockfile hash changes when the pinned Playwright version changes. A missing cache only makes the step download or compile again. It cannot skip the tests or mark them passed.
+
+The first two hosted runs missed both caches. The failed run did not save one. The successful run saved `playwright-Linux-X64` and `browser-next-Linux-X64` for its own keys. Its Next restore prefix could not match that saved key, because the key was one combined hash. The key above is the corrected shape.
 
 `.browser-work/`, `.browser-work-cache/`, `playwright-report/`, and `test-results/` are gitignored. The isolated tree is not uploaded as a CI artifact.
 

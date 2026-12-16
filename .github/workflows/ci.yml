@@ -118,7 +118,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .browser-work/.next/cache
-          key: browser-next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/package-lock.json', 'app/**', 'components/**', 'lib/**', 'middleware.ts', 'next.config.mjs', 'prisma/schema.prisma') }}
+          # Lockfile hash first, then the source hash. A source edit misses the
+          # exact key and still matches the restore prefix below. One combined
+          # hash cannot: the prefix would never be a prefix of that key.
+          key: browser-next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**', 'middleware.ts', 'next.config.mjs', 'prisma/schema.prisma') }}
           restore-keys: |
             browser-next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/package-lock.json') }}-
 
