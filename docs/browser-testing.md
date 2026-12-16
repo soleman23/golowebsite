@@ -38,7 +38,7 @@ A changed footer line was present in 216 built files, including `index.html`, on
 
 GitHub Actions restores that cache with a key of OS, architecture, the lockfile hash, then a hash of the app source and build config (`app`, `components`, `lib`, `middleware.ts`, `next.config.mjs`, `prisma/schema.prisma`). The lockfile hash leads so a source edit can restore the previous cache for the same lockfile. Next still rebuilds changed modules from that cache. The Playwright browser download is cached separately with a key of OS, architecture, and the lockfile. The lockfile hash changes when the pinned Playwright version changes. A missing cache only makes the step download or compile again. It cannot skip the tests or mark them passed.
 
-The first two hosted runs missed both caches. The failed run did not save one. The successful run saved `playwright-Linux-X64` and `browser-next-Linux-X64` for its own keys. Its Next restore prefix could not match that saved key, because the key was one combined hash. The key above is the corrected shape.
+The first two hosted runs missed both caches. The failed run did not save one. The successful run saved both, but its Next key was one combined hash, so the restore prefix could not match it. The corrected key leads with the lockfile hash. The run that introduced it missed that new Next key, saved it, and restored the Playwright cache (`Cache hit for: playwright-Linux-X64-…`). That job took 1m11s, against 1m46s for the earlier run that had to download Chromium. 26 tests passed in 14.2s.
 
 `.browser-work/`, `.browser-work-cache/`, `playwright-report/`, and `test-results/` are gitignored. The isolated tree is not uploaded as a CI artifact.
 
