@@ -2,14 +2,11 @@ name: Browser engines
 
 # Chromium stays in the required pull-request job. This workflow is not
 # that job and does not run on pull_request. Linux WebKit is not Safari
-# on macOS or iOS. It still catches WebKit and Gecko differences in layout,
-# scrolling, focus, and storage.
+# on macOS or iOS. A weekly schedule waits until a hosted run of this
+# file has passed. GitHub will not dispatch it before the file is on main.
 
 on:
   workflow_dispatch:
-  schedule:
-    # Monday 16:00 UTC. Schedules run from the default branch only.
-    - cron: '0 16 * * 1'
 
 permissions:
   contents: read

@@ -96,7 +96,7 @@ npx playwright install webkit firefox
 npm run test:browser:engines
 ```
 
-GitHub Actions runs that command from `.github/workflows/browser-engines.yml` on demand, and on Monday at 16:00 UTC once the workflow is on `main`. The job is named `webkit and firefox`. It is not `lint · typecheck · build` and it is not a required check. Failure traces upload for seven days, same paths as the Chromium job, and only after the browser step fails.
+GitHub Actions runs that command from `.github/workflows/browser-engines.yml` when someone starts it by hand. The job is named `webkit and firefox`. It is not `lint · typecheck · build` and it is not a required check. A weekly schedule is not in the file yet: GitHub will not dispatch a workflow that is not on `main`, so there is no hosted runtime to justify one. Add the schedule after the first hosted run is green. Failure traces upload for seven days, same paths as the Chromium job, and only after the browser step fails.
 
 The hosted WebKit is the Linux build. It is not Safari on a Mac or an iPhone. Use it for engine differences in layout, scrolling, focus, and storage. A failure there is a real compatibility bug. A pass there is not proof of iOS Safari.
 
