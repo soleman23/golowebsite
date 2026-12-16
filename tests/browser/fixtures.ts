@@ -50,6 +50,29 @@ export async function ready(page: Page) {
   await page.evaluate(() => document.fonts.ready);
 }
 export async function noOverflow(page: Page) {
-  const geometry = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, width: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) }));
+  const geometry = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const width = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    const offenders: { right: number; tag: string; cls: string }[] = [];
+    if (width > viewport + 1) {
+      for (const el of document.querySelectorAll('body *')) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 20 || rect.right <= viewport + 1) continue;
+        let clipped = false;
+        for (let parent = el.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+          const overflow = getComputedStyle(parent).overflowX;
+          if (overflow !== 'hidden' && overflow !== 'clip' && overflow !== 'auto' && overflow !== 'scroll') continue;
+          const parentRect = parent.getBoundingClientRect();
+          if (parentRect.left >= -1 && parentRect.right <= viewport + 1) {
+            clipped = true;
+            break;
+          }
+        }
+        if (!clipped) offenders.push({ right: Math.round(rect.right), tag: el.tagName, cls: String(el.className).slice(0, 60) });
+      }
+      offenders.sort((a, b) => b.right - a.right);
+    }
+    return { viewport, width, offenders: offenders.slice(0, 4) };
+  });
   expect(geometry.width, JSON.stringify(geometry)).toBeLessThanOrEqual(geometry.viewport + 1);
 }

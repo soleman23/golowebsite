@@ -83,6 +83,7 @@ Add a `*.spec.ts` file under `tests/browser/`. Import `test` and `expect` from `
 - `Process from config.webServer was not able to start` means the server exited before `/privacy` responded.
 - An unexpected request in the attached `browser-audit` JSON is the request gate. Same-origin GETs are allowed. Anything else needs an explicit mock in that test.
 - `npx playwright show-trace test-results/.../trace.zip` opens a failed test's trace. Traces are kept on failure only.
+- A horizontal-overflow failure names the element that crosses the viewport. A chip strip does not: its own scroller clips the chips.
 
 ## Not covered
 
@@ -100,12 +101,14 @@ Node v24.21.0, npm 11.19.0, after `npm ci` from the lockfile.
 | `npm run build` | Passed in 28.8s. |
 | `npm run check:cron` | Passed against that root build. |
 | `npm run build:browser` cold | Passed in 22.4s. Marker `G-BROWSERTEST`, Node 24.21.0. Did not change the root `.next` inode or mtime. |
-| `npm run test:browser:ci` | 26 passed in 14.8s. No retries. |
+| `npm run test:browser:ci` | 26 passed in 14.8s, then again in 10.6s after the nav fix below. No retries. |
 | `npm run check:cron:browser` | Passed against the isolated build. |
 | Warm `build:browser` | Passed in 16.2s and printed the cache reuse line. |
 | Build with the cache directory removed | Passed and wrote `server.js`. |
 
 npm printed `Unknown env config "devdir"` on each invocation. That comes from this machine's npm config, not from the repo. Playwright printed that `NO_COLOR` was ignored because `FORCE_COLOR` was set. Neither failed a check.
+
+The first GitHub-hosted run failed three checks at 320px, all with scroll width 332. The mobile nav was the element past the edge: `system-ui` on Ubuntu is wider than the Mac face, and the logo, "Get the app", and the menu button no longer fit. Under 400px the nav gap and the button's side padding give that row room. A local stand-in, 1.6px of extra letter-spacing, then kept the menu button inside 320 on the home, glossary, and rules pages. The hosted re-run is the confirmation.
 
 A fresh checkout's hosted GitHub Actions run is the CI result. Local durations above are not that result.
 
