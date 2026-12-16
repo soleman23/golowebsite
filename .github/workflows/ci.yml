@@ -1,6 +1,6 @@
 name: CI
 
-# The three gates from CLAUDE.md, enforced instead of remembered.
+# The gates from CLAUDE.md, plus the browser regressions, enforced instead of remembered.
 #
 # Needs no secrets. lib/env.ts keeps its required() checks inside getters
 # rather than at module top-level precisely so `next build` succeeds with
@@ -24,8 +24,11 @@ permissions:
 
 jobs:
   verify:
+    # This name is the check main already reports. Browser steps stay inside
+    # it so that check still reports; splitting it would need a ruleset change.
     name: lint · typecheck · build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
@@ -41,17 +44,6 @@ jobs:
       # typecheck fail before this workflow existed.
       - name: Install
         run: npm ci
-
-      # Next's build cache. Keyed on the lockfile plus every source file, so a
-      # source edit misses the exact key and falls back to the most recent
-      # cache for the same lockfile rather than rebuilding cold.
-      - name: Restore Next.js build cache
-        uses: actions/cache@v4
-        with:
-          path: .next/cache
-          key: next-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**') }}
-          restore-keys: |
-            next-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-
 
       - name: Lint
         run: npm run lint
@@ -116,19 +108,59 @@ jobs:
         if: '!cancelled()'
         run: npm run typecheck
 
+      # The isolated build's own Next cache. browser-build.mjs wipes
+      # .browser-work but keeps this directory. A source or lockfile edit
+      # misses the exact key and falls back to the latest cache for the same
+      # OS, architecture and lockfile. It is not the dev server's .next.
+      # Next still rebuilds changed modules from a restored cache; the cache
+      # cannot by itself make a stale page pass.
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .browser-work/.next/cache
+          key: browser-next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/package-lock.json', 'app/**', 'components/**', 'lib/**', 'middleware.ts', 'next.config.mjs', 'prisma/schema.prisma') }}
+          restore-keys: |
+            browser-next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/package-lock.json') }}-
+
+      # One secret-free production build feeds both browser and cron checks.
       - name: Build
+        id: production_build
         if: '!cancelled()'
-        env:
-          NEXT_PUBLIC_SITE_URL: https://www.golo.golf
-          NEXT_PUBLIC_APP_LIVE: "false"
-          NEXT_PUBLIC_TERMS_PUBLISHED: "true"
-          NEXT_PUBLIC_ACCEPTABLE_USE_PUBLISHED: "false"
-          NEXT_PUBLIC_ANALYTICS_ENABLED: "false"
-        run: npm run build
+        run: npm run build:browser
+
+      - name: Restore Playwright browsers
+        if: "!cancelled() && steps.production_build.outcome == 'success'"
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          # The lockfile hash changes when the pinned Playwright version changes.
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install Chromium
+        id: chromium
+        if: "!cancelled() && steps.production_build.outcome == 'success'"
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser regressions
+        id: browser
+        if: "!cancelled() && steps.production_build.outcome == 'success' && steps.chromium.outcome == 'success'"
+        run: npm run test:browser:ci
+
+      - name: Browser failure evidence
+        if: failure() && !cancelled() && steps.browser.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failure-evidence
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
       # The hPanel cron runs scripts/reach-retry.mjs from the standalone
       # output with plain node. Proves it gets there and that its imports
       # resolve in the trimmed node_modules (scripts/check-standalone-cron.mjs).
+      # Nothing to check when the isolated build did not finish.
       - name: Standalone cron script
-        if: '!cancelled()'
-        run: npm run check:cron
+        if: "!cancelled() && steps.production_build.outcome == 'success'"
+        run: npm run check:cron:browser
