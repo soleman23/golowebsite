@@ -74,6 +74,26 @@ Lint, typecheck, and the offline tests still run when an earlier step failed. Th
 
 `failOnFlakyTests` is on when `CI` is set. Playwright 1.65.2 supports it. A temporary spec that failed once and passed on the single retry was reported as `1 flaky`, annotated with `::error`, and exited 1. That spec was deleted. The real suite's Node 24 run was 26 passed, with no retries.
 
+## Routes added after the first 26 tests
+
+`tests/browser/routes.ts` is the list. `npm run lint` runs `scripts/check-browser-routes.mjs`, which reads `app/**/page.tsx` and fails when a public page is missing from that list, or when the list names a path that is not a page. Route groups such as `(content)` are not part of the URL. `/games/[slug]` and `/blog/[slug]` are covered by the samples `/games/nassau` and `/blog/who-pays-first`, which the established specs already open. Route handlers are not pages and are not in this list: `/api`, `/mcp`, `robots.txt`, the sitemap, the blog feed, and the markdown and llms responses.
+
+The added pages are `/features`, `/how-it-works`, `/contact`, `/about`, `/terms`, `/delete-account`, and `/acceptable-use`. Each one is checked at 320, 760, 1100, and 1440: HTTP 200, its own h1, no horizontal overflow, the primary nav control for that width, the footer Privacy Policy link, a canonical URL, and no analytics request. Keyboard focus is checked at 320 and 1440. The contact page also tabs to the name field and leaves the form unsent. `/acceptable-use` is noindex while `acceptableUsePublished` is false in the isolated env. The other added pages are not.
+
+Unknown URLs `/no-such-page`, `/games/not-a-real-guide`, and `/blog/not-a-real-post` must answer 404, show "That one's out of bounds.", carry `noindex`, and have no canonical. The link back to `/` must leave the error page, and `/faq` must still answer 200. The document 404 is the only HTTP error the audit allows, and only in that spec. Chromium also logs that response as `Failed to load resource: the server responded with a status of 404 (Not Found)`. The audit ignores that one console line in the same spec, because the message does not name a URL. Any other console error still fails. An unknown game or blog slug prints Next's `NoFallbackError` on the server while it renders the 404. That line is the framework's not-found path, and the test still requires the HTTP 404 page. The title is either the current default, `GoLo — Score it. Track it. Settle it.`, or `Page not found · GoLo` from pull request 318. The suite does not lock one of those while 318 is unmerged, because locking the old title would fail 318 and locking the new one would fail main. After 318 merges, keep only `Page not found · GoLo`.
+
+The games and blog chip strips at 320 must keep the last chip outside the strip, scroll it in with a mouse wheel rather than `locator.click`, select it with a coordinate click, keep that choice across reload, ignore a second click, and return to the first chip from the keyboard with a visible outline. The page itself must not grow a horizontal scrollbar. These chips use `aria-current`. They do not toggle off.
+
+On 15 December 2026, Node v24.21.0, `npm run test:browser:ci` ran 38 tests in 17.2s with no retries. That count is the original 26 plus these pages, the three 404 routes, and the two chip strips. A throwaway checkout that copied only pull request 318's `not-found` metadata onto this suite rendered `Page not found · GoLo`, stayed `noindex`, and still had no canonical. Those two files were not kept.
+
+## Adding a page
+
+Add the path to `establishedPages` or `addedPages` in `tests/browser/routes.ts`. A new static page goes in `addedPages` with a heading the h1 actually contains, and `tests/browser/pages.spec.ts` picks it up from that array. A new dynamic route needs a `dynamicSamples` entry whose sample is a path a spec opens. Then run `npm run lint:browser-routes` and `npm run test:browser`. Do not keep a second copy of the route list in a spec.
+
+## Adding an interaction
+
+Put it in a spec under `tests/browser/` that imports `test` from `./fixtures`. Drive the control with the keyboard or a mouse coordinate when the bug is that the control is off-screen or has no hit target. `locator.click` scrolls those into view and will not catch that bug. Assert the URL or the selected state the product actually keeps. These chip rows do not deselect on a second click.
+
 ## Adding a test
 
 Add a `*.spec.ts` file under `tests/browser/`. Import `test` and `expect` from `./fixtures`, not from `@playwright/test` directly, so the request gate and the console/HTTP audit apply. Call `ready(page)` after a navigation that should settle. If the test does not grant analytics, assert `audit.providers` is empty. Grant analytics only in a privacy test, and then expect only the synthetic tag URL. Mock any POST locally. Do not point a test at production, and do not weaken an assertion to hide a flake.
@@ -89,7 +109,13 @@ Add a `*.spec.ts` file under `tests/browser/`. Import `test` and `expect` from `
 
 ## Not covered
 
-WebKit and Firefox, every route at every width, pointer hits on a horizontally scrolling chip strip, real Google or Clarity delivery, and database writes. Routes outside the health list include `/features`, `/how-it-works`, `/contact`, `/about`, and `/terms`.
+WebKit and Firefox. Real Google or Clarity delivery, email, SMS, newsletter delivery, and database writes. The suite proves the site asked for the synthetic tag and that other outbound calls were blocked. It does not prove a third party received anything.
+
+The server blocks Node sockets, so HTTP, HTTPS, TLS, and `fetch` cannot leave the process. `dns.lookup` and `dns.resolve` still run. A resolved address cannot open a socket, so it cannot deliver analytics, email, SMS, or a database query. That gap is recorded here rather than papered over.
+
+## Local environment warnings
+
+`Unknown env config "devdir"` is npm seeing `npm_config_devdir` in the process environment. This repo has no `.npmrc`. On the machine used for the December 2026 runs there was no `~/.npmrc` either, and `~/.zshrc` did not set it. The value points at a Cursor sandbox `node-gyp` directory. `FORCE_COLOR=0` and `NO_COLOR=1` are both set in that same process environment. Playwright warns that it ignores `NO_COLOR` because `FORCE_COLOR` is set. Neither warning fails a test. Do not change the machine's global npm or shell config to hide them.
 
 ## Verification on 15 December 2026
 
@@ -108,7 +134,7 @@ Node v24.21.0, npm 11.19.0, after `npm ci` from the lockfile.
 | Warm `build:browser` | Passed in 16.2s and printed the cache reuse line. |
 | Build with the cache directory removed | Passed and wrote `server.js`. |
 
-npm printed `Unknown env config "devdir"` on each invocation. That comes from this machine's npm config, not from the repo. Playwright printed that `NO_COLOR` was ignored because `FORCE_COLOR` was set. Neither failed a check.
+npm printed `Unknown env config "devdir"` on each invocation, and Playwright printed that `NO_COLOR` was ignored because `FORCE_COLOR` was set. See "Local environment warnings" above. Neither failed a check.
 
 The first GitHub-hosted run failed three checks at 320px, all with scroll width 332. The mobile nav was the element past the edge: `system-ui` on Ubuntu is wider than the Mac face, and the logo, "Get the app", and the menu button no longer fit. Under 400px the nav gap and the button's side padding give that row room. A local stand-in, 1.6px of extra letter-spacing, then kept the menu button inside 320 on the home, glossary, and rules pages. The hosted re-run is the confirmation.
 
