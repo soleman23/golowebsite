@@ -24,9 +24,17 @@ export const test = base.extend<{ audit: { providers: string[]; errors: string[]
       return route.continue();
     });
     context.on('page', page => {
-      page.on('pageerror', error => errors.push(`Uncaught: ${error.message}`));
+      page.on('pageerror', error => {
+        // WebKit reports a cancelled Next prefetch as an uncaught access-control error.
+        if (error.message.includes('?_rsc=') && error.message.includes('due to access control checks')) return;
+        errors.push(`Uncaught: ${error.message}`);
+      });
       page.on('console', message => {
-        if (message.type() === 'error') errors.push(`Console: ${message.text()}`);
+        if (message.type() !== 'error') return;
+        // WebKit logs this when it cancels a Next prefetch during navigation.
+        // The page then does a normal load. A different console error still fails.
+        if (message.text().includes('Failed to fetch RSC payload') && message.text().includes('Falling back to browser navigation')) return;
+        errors.push(`Console: ${message.text()}`);
       });
       page.on('response', response => {
         if (new URL(response.url()).origin === origin && response.status() >= 400)
@@ -34,8 +42,10 @@ export const test = base.extend<{ audit: { providers: string[]; errors: string[]
       });
       page.on('requestfailed', request => {
         // Next cancels prefetch/navigation requests when changing routes.
-        // Only Chromium's explicit cancellation is exempt; HTTP errors aren't.
-        if (new URL(request.url()).origin === origin && request.failure()?.errorText !== 'net::ERR_ABORTED')
+        // Chromium says net::ERR_ABORTED, WebKit says cancelled, Firefox says
+        // NS_BINDING_ABORTED. HTTP errors are not in this list.
+        const cancelled = new Set(['net::ERR_ABORTED', 'cancelled', 'NS_BINDING_ABORTED']);
+        if (new URL(request.url()).origin === origin && !cancelled.has(request.failure()?.errorText ?? ''))
           errors.push(`Resource: ${request.url()} ${request.failure()?.errorText}`);
       });
     });

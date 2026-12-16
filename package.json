@@ -44,6 +44,7 @@
     "test:browser:headed": "playwright test --headed",
     "test:browser:debug": "playwright test --debug",
     "test:browser:ci": "CI=true playwright test",
+    "test:browser:engines": "CI=true playwright test --config=playwright.engines.config.ts",
     "check:cron:browser": "cd .browser-work && node scripts/check-standalone-cron.mjs"
   },
   "dependencies": {

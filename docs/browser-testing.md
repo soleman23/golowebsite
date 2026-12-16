@@ -87,9 +87,24 @@ Add a `*.spec.ts` file under `tests/browser/`. Import `test` and `expect` from `
 - `npx playwright show-trace test-results/.../trace.zip` opens a failed test's trace. Traces are kept on failure only.
 - A horizontal-overflow failure names the element that crosses the viewport. A chip strip does not: its own scroller clips the chips.
 
+## Other browser engines
+
+The required pull-request check runs Chromium only. `npm run test:browser:engines` runs the same specs on WebKit and Firefox, through `playwright.engines.config.ts`. It does not add those browsers to `playwright.config.ts`, because `npm run test:browser:ci` would then run them on every pull request.
+
+```sh
+npx playwright install webkit firefox
+npm run test:browser:engines
+```
+
+GitHub Actions runs that command from `.github/workflows/browser-engines.yml` on demand, and on Monday at 16:00 UTC once the workflow is on `main`. The job is named `webkit and firefox`. It is not `lint · typecheck · build` and it is not a required check. Failure traces upload for seven days, same paths as the Chromium job, and only after the browser step fails.
+
+The hosted WebKit is the Linux build. It is not Safari on a Mac or an iPhone. Use it for engine differences in layout, scrolling, focus, and storage. A failure there is a real compatibility bug. A pass there is not proof of iOS Safari.
+
+A cancelled Next prefetch is `net::ERR_ABORTED` in Chromium, `cancelled` in WebKit, and `NS_BINDING_ABORTED` in Firefox. WebKit can also raise an uncaught error whose text contains `?_rsc=` and `due to access control checks`. The audit ignores those. Other request failures and other uncaught errors still fail the test. On 15 December 2026 a local WebKit run reloaded the synthetic tag from cache, so the grant test requires two tag requests on Chromium and at least one on the other engines. Withdrawal must not add another request on any engine. That same local WebKit did not move document focus when Tab was pressed, so it is not evidence about the FAQ keyboard sequence. The hosted Linux run is.
+
 ## Not covered
 
-WebKit and Firefox, every route at every width, pointer hits on a horizontally scrolling chip strip, real Google or Clarity delivery, and database writes. Routes outside the health list include `/features`, `/how-it-works`, `/contact`, `/about`, and `/terms`.
+Every route at every width, pointer hits on a horizontally scrolling chip strip, real Google or Clarity delivery, and database writes. Routes outside the health list include `/features`, `/how-it-works`, `/contact`, `/about`, and `/terms`. Safari on macOS and iOS is not the Linux WebKit job.
 
 ## Verification on 15 December 2026
 

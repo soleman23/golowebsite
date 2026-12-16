@@ -41,7 +41,12 @@ test('allow persists; withdrawal reloads, clears cookies and stops requests', as
   await expect(page.locator('script[src*="clarity.ms"]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Allow analytics', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
-  await expect.poll(() => audit.providers.length).toBe(2);
+  const engine = page.context().browser()?.browserType().name();
+  if (engine === 'chromium') await expect.poll(() => audit.providers.length).toBe(2);
+  else await expect.poll(() => audit.providers.length).toBeGreaterThanOrEqual(1);
+  // WebKit can reload the fulfilled tag from its cache, so the second hit is
+  // not guaranteed. Withdrawal must not add a request on any engine.
+  const grantedLoads = audit.providers.length;
   await context.addCookies(['_ga', '_ga_BROWSER', '_clck', '_clsk'].map(name => ({ name, value: 'synthetic', url: origin })));
   const navigated = page.waitForEvent('framenavigated', frame => frame === page.mainFrame());
   await page.getByRole('button', { name: 'Decline analytics', exact: true }).click();
@@ -50,7 +55,8 @@ test('allow persists; withdrawal reloads, clears cookies and stops requests', as
   expect((await context.cookies()).filter(c => /^(_ga|_cl)/.test(c.name))).toEqual([]);
   expect(await page.evaluate(() => window.__goloAnalyticsConfigured)).toBeUndefined();
   await page.reload(); await ready(page);
-  expect(audit.providers).toEqual([tag, tag]);
+  expect(audit.providers.every((url) => url === tag)).toBe(true);
+  expect(audit.providers.length).toBe(grantedLoads);
   await expect(page.locator('script[src*="clarity.ms"]')).toHaveCount(0);
 });
 test('GPC overrides a saved grant', async ({ page, audit }) => {
