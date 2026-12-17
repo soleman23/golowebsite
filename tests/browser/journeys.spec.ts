@@ -66,8 +66,13 @@ for (const [path, group, label, query] of [
     await chip.focus(); await chip.press('Enter');
     await expect(chip).toHaveAttribute('aria-current', 'true');
     await expect(page).toHaveURL(new RegExp(query));
-    await expect.poll(() => results.filter({ visible: true }).allTextContents()).not.toEqual(before);
-    expect(await results.filter({ visible: true }).count()).toBeGreaterThan(0);
+    let visibleCount = 0;
+    await expect.poll(async () => {
+      const texts = await results.filter({ visible: true }).allTextContents();
+      visibleCount = texts.length;
+      return texts;
+    }).not.toEqual(before);
+    expect(visibleCount).toBeGreaterThan(0);
     await noOverflow(page);
     await page.reload(); await ready(page);
     await expect(chip).toHaveAttribute('aria-current', 'true');
