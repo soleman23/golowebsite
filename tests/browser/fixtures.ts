@@ -2,9 +2,20 @@ import { test as base, expect, type Page } from '@playwright/test';
 export { expect };
 export const origin = 'http://127.0.0.1:3100';
 export const tag = 'https://www.googletagmanager.com/gtag/js?id=G-BROWSERTEST';
-export const test = base.extend<{ audit: { providers: string[]; errors: string[] } }>({
+type Audit = {
+  providers: string[];
+  errors: string[];
+  /** The document response may use this status. Other responses still fail. */
+  allowDocumentStatus: (status: number) => void;
+};
+export const test = base.extend<{ audit: Audit }>({
   audit: [async ({ context }, use, info) => {
-    const providers: string[] = [], errors: string[] = [];
+    const providers: string[] = [], errors: string[] = [], allowedDocumentStatuses = new Set<number>();
+    const audit: Audit = {
+      providers,
+      errors,
+      allowDocumentStatus(status) { allowedDocumentStatuses.add(status); },
+    };
     // A safety boundary, not a resource mock: all local GET resources pass
     // unchanged; unexpected external traffic fails instead of silently passing.
     await context.route('**/*', async route => {
@@ -34,11 +45,15 @@ export const test = base.extend<{ audit: { providers: string[]; errors: string[]
         // WebKit logs this when it cancels a Next prefetch during navigation.
         // The page then does a normal load. A different console error still fails.
         if (message.text().includes('Failed to fetch RSC payload') && message.text().includes('Falling back to browser navigation')) return;
+        // Chromium prints this for the document 404 the test allowed. It does not name the URL.
+        if (allowedDocumentStatuses.has(404) && message.text() === 'Failed to load resource: the server responded with a status of 404 (Not Found)') return;
         errors.push(`Console: ${message.text()}`);
       });
       page.on('response', response => {
-        if (new URL(response.url()).origin === origin && response.status() >= 400)
-          errors.push(`HTTP ${response.status()}: ${response.url()}`);
+        if (new URL(response.url()).origin !== origin || response.status() < 400) return;
+        // A 404 document is the page under test. A 404 stylesheet is not.
+        if (response.request().resourceType() === 'document' && allowedDocumentStatuses.has(response.status())) return;
+        errors.push(`HTTP ${response.status()}: ${response.url()}`);
       });
       page.on('requestfailed', request => {
         // Next cancels prefetch/navigation requests when changing routes.
@@ -49,7 +64,7 @@ export const test = base.extend<{ audit: { providers: string[]; errors: string[]
           errors.push(`Resource: ${request.url()} ${request.failure()?.errorText}`);
       });
     });
-    await use({ providers, errors });
+    await use(audit);
     await info.attach('browser-audit', { body: JSON.stringify({ providers, errors }, null, 2), contentType: 'application/json' });
     expect(errors, 'Unexpected browser errors or network traffic').toEqual([]);
   }, { auto: true }],
