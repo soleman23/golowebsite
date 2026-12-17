@@ -1,5 +1,6 @@
 import { test, expect, ready, noOverflow } from './fixtures';
-for (const path of ['/', '/games', '/games/nassau', '/blog', '/blog/who-pays-first', '/privacy', '/cookies', '/faq', '/glossary', '/rules', '/games/chooser']) {
+import { establishedPages } from './routes';
+for (const path of establishedPages) {
   test(`page health ${path}`, async ({ page, audit }) => {
     await page.goto(path); await ready(page); await noOverflow(page);
     expect(audit.providers).toEqual([]);
