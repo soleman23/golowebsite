@@ -25,7 +25,9 @@ async function wheelUntilInside(page: Page, strip: Locator, label: string, delta
   const stripBox = await strip.boundingBox();
   if (!stripBox) throw new Error('chip strip has no box');
   await page.mouse.move(stripBox.x + stripBox.width / 2, stripBox.y + Math.min(stripBox.height / 2, 20));
-  for (let attempt = 0; attempt < 12; attempt += 1) {
+  // Linux WebKit applies a smaller wheel delta than Chromium, so the same
+  // gesture needs more repetitions before the last chip clears the row.
+  for (let attempt = 0; attempt < 40; attempt += 1) {
     if ((await geometry(strip, label)).inside) return;
     await page.mouse.wheel(delta, 0);
   }

@@ -23,7 +23,10 @@ for (const { path, heading } of addedPages) {
   test(`page health ${path}`, async ({ page, audit }) => {
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
-      const response = await page.goto(path);
+      // WebKit on Linux can leave the load event waiting on a prefetch it
+      // already cancelled. The document is ready before that. Status, the
+      // heading, and the layout checks below still have to pass.
+      const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
       expect(response?.status(), path).toBe(200);
       await ready(page);
       await noOverflow(page);
