@@ -3,6 +3,7 @@ import { siteConfig } from "@/lib/siteConfig";
 import { games } from "@/lib/content/games";
 
 export const notFoundContent = {
+  metaTitle: "Page not found",
   kicker: "ERROR 404 · OUT OF BOUNDS",
   title: "That one's out of bounds.",
   accentTitle: "Take a drop and play on.",
