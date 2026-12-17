@@ -24,9 +24,11 @@ test("audit exemptions stay narrow", async () => {
   expect(isCancelledRequest("net::ERR_ABORTED")).toBe(true);
   expect(isCancelledRequest("cancelled")).toBe(true);
   expect(isCancelledRequest("NS_BINDING_ABORTED")).toBe(true);
+  expect(isCancelledRequest("Load request cancelled")).toBe(true);
   expect(isCancelledRequest("net::ERR_CONNECTION_REFUSED")).toBe(false);
   expect(isCancelledRequest("net::ERR_FAILED")).toBe(false);
   expect(isCancelledRequest("net::ERR_ABORTED extra")).toBe(false);
+  expect(isCancelledRequest("Load request cancelled https://example.test")).toBe(false);
   expect(isCancelledRequest(undefined)).toBe(false);
 
   expect(isIgnoredHttpStatus(404, "document", allowed)).toBe(true);
