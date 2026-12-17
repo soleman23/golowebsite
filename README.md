@@ -464,4 +464,8 @@ Adding a post or a game page is a data edit here — never a new page file.
 - **Fonts:** system UI stack only — nothing to install.
 - **Accent color** is a single CSS variable (`--accent`) in `app/globals.css`.
 
+## Browser regression checks
+
+Node 24. Install Chromium once with `npx playwright install chromium` (Linux CI adds `--with-deps`). Then `npm run build:browser` and either `npm run test:browser` or, for the CI retry rule, `npm run test:browser:ci`. The suite, isolation, cache, and failure artifacts are documented in [browser testing](docs/browser-testing.md).
+
 © 2026 GoLo Golf.

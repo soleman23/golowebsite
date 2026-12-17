@@ -1,0 +1,55 @@
+name: Browser engines
+
+# Chromium stays in the required pull-request job. This workflow is not
+# that job and does not run on pull_request. Linux WebKit is not Safari
+# on macOS or iOS. A weekly schedule waits until a hosted run of this
+# file has passed. GitHub will not dispatch it before the file is on main.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engines:
+    name: webkit and firefox
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build:browser
+
+      - name: Restore Playwright browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-engines-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install WebKit and Firefox
+        run: npx playwright install --with-deps webkit firefox
+
+      - name: WebKit and Firefox
+        id: engines
+        run: npm run test:browser:engines
+
+      - name: Browser failure evidence
+        if: failure() && !cancelled() && steps.engines.outcome == 'failure'
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-engines-failure
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore

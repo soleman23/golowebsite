@@ -60,3 +60,9 @@ Thumbs.db
 # official Rules of Golf text cached by scripts/check-rules-copy.mjs. The
 # R&A's terms allow personal use only, so it's never committed.
 /.cache/rules-official/
+
+# Isolated browser build and synthetic-session evidence
+/.browser-work/
+/.browser-work-cache/
+/playwright-report/
+/test-results/

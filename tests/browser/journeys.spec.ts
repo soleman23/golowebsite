@@ -1,0 +1,129 @@
+import { test, expect, ready, noOverflow } from './fixtures';
+import { establishedPages } from './routes';
+for (const path of establishedPages) {
+  test(`page health ${path}`, async ({ page, audit }) => {
+    await page.goto(path); await ready(page); await noOverflow(page);
+    expect(audit.providers).toEqual([]);
+  });
+}
+for (const width of [320, 390, 760, 1280]) {
+  test(`navigation and FAQ at ${width}px`, async ({ page, audit }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/'); await ready(page); await noOverflow(page);
+    await page.getByRole('button', { name: 'Decline', exact: true }).click();
+    const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
+    const opener = nav.getByRole('button', { name: 'Open menu' });
+    if (await opener.isVisible()) {
+      await opener.focus(); await page.keyboard.press('Enter');
+      await expect(nav.getByRole('button', { name: 'Close menu' }).first()).toHaveAttribute('aria-expanded', 'true');
+      await noOverflow(page);
+      await page.keyboard.press('Escape');
+      await expect(opener).toHaveAttribute('aria-expanded', 'false');
+      await expect(opener).toBeFocused();
+      await page.keyboard.press('Enter');
+      await nav.getByRole('button', { name: 'Close menu' }).first().click();
+      await opener.click();
+    }
+    await nav.getByRole('link', { name: 'Games', exact: true }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/games$/);
+    if (width <= 760) {
+      await expect(opener).toHaveAttribute('aria-expanded', 'false');
+      await opener.click();
+    }
+    await expect(nav.getByRole('link', { name: 'Games', exact: true }).filter({ visible: true })).toHaveAttribute('aria-current', 'page');
+    if (width <= 760) await page.keyboard.press('Escape');
+    await noOverflow(page);
+    await page.goto('/faq'); await ready(page);
+    const question = page.getByRole('main').getByRole('button', { expanded: false }).first();
+    const name = (await question.innerText()).replace(/\s*\+$/, '').trim();
+    await question.focus(); await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
+    await expect(question).toBeFocused();
+    expect(await question.evaluate(el => parseFloat(getComputedStyle(el, '::after').outlineWidth))).toBeGreaterThan(0);
+    await page.keyboard.press('Enter');
+    const expanded = page.getByRole('button', { name, exact: true });
+    await expect(expanded).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+    await noOverflow(page);
+    await expanded.press('Enter'); await expect(expanded).toHaveAttribute('aria-expanded', 'false');
+    expect(audit.providers).toEqual([]);
+  });
+}
+for (const [path, group, label, query] of [
+  ['/games', 'Filter games by type', 'Match play', 'filter=match'],
+  ['/blog', 'Filter posts by topic', 'Side-game etiquette', 'topic=etiquette'],
+]) {
+  test(`filter ${path} changes results and URL`, async ({ page, audit }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path); await ready(page);
+    await page.getByRole('button', { name: 'Decline', exact: true }).click();
+    await expect(page.getByRole('group', { name: group }).getByRole('button').first()).toHaveAttribute('aria-current', 'true');
+    const results = path === '/games'
+      ? page.getByRole('region', { name: 'Every game GoLo scores' }).getByRole('listitem')
+      : page.getByRole('region', { name: /Latest posts|Side-game etiquette/ }).getByRole('listitem');
+    const before = await results.filter({ visible: true }).allTextContents();
+    const chip = page.getByRole('group', { name: group }).getByRole('button', { name: new RegExp(label) });
+    // Keyboard activation remains stable when focus scrolls a snapping chip strip.
+    await chip.focus(); await chip.press('Enter');
+    await expect(chip).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL(new RegExp(query));
+    await expect.poll(() => results.filter({ visible: true }).allTextContents()).not.toEqual(before);
+    expect(await results.filter({ visible: true }).count()).toBeGreaterThan(0);
+    await noOverflow(page);
+    await page.reload(); await ready(page);
+    await expect(chip).toHaveAttribute('aria-current', 'true');
+    expect(audit.providers).toEqual([]);
+  });
+}
+for (const path of ['/glossary', '/rules']) {
+  test(`search ${path} and clear with keyboard`, async ({ page, audit }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto(path); await ready(page);
+    await page.getByRole('button', { name: 'Decline', exact: true }).click();
+    const search = page.getByRole('searchbox');
+    await search.fill('zzzxnonexistent');
+    await expect(page.getByRole('main')).toContainText(/No (?:terms|rules|results|match)/i);
+    expect(page.url()).not.toContain('zzzxnonexistent');
+    await noOverflow(page);
+    await search.press('Escape'); await expect(search).toHaveValue(''); await expect(search).toBeFocused();
+    await search.fill('bunker');
+    await expect(page.getByRole('main').getByRole('link', { name: /bunker/i }).filter({ visible: true }).first()).toBeVisible();
+    await noOverflow(page);
+    expect(audit.providers).toEqual([]);
+  });
+}
+test('chooser updates recommendations and persists answers in URL', async ({ page, audit }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/games/chooser'); await ready(page);
+  await page.getByRole('button', { name: 'Decline', exact: true }).click();
+  const players = page.getByRole('group', { name: 'How many are playing?' });
+  await players.getByRole('radio', { name: '4', exact: true }).check();
+  await expect(page).toHaveURL(/players=4/);
+  await expect(page.getByRole('region', { name: 'What to play' }).getByRole('link', { name: /guide/i }).first()).toBeVisible();
+  await noOverflow(page);
+  await page.reload(); await ready(page);
+  await expect(players.getByRole('radio', { name: '4', exact: true })).toBeChecked();
+  expect(audit.providers).toEqual([]);
+});
+test('newsletter validates locally and displays mocked submission success', async ({ page, audit }) => {
+  let submissions = 0;
+  await page.route('http://127.0.0.1:3100/api/subscribe', async route => {
+    expect(route.request().method()).toBe('POST');
+    expect(route.request().postDataJSON()).toMatchObject({ email: 'browser@example.test' });
+    submissions++;
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.goto('/blog'); await ready(page);
+  await page.getByRole('button', { name: 'Decline', exact: true }).click();
+  const email = page.getByRole('textbox', { name: 'Email address' });
+  await email.fill('invalid');
+  await page.getByRole('button', { name: 'Join the list' }).click();
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
+  await expect(email).toBeFocused();
+  expect(submissions).toBe(0);
+  await email.fill('browser@example.test');
+  await page.getByRole('button', { name: 'Join the list' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'on the list' })).toBeVisible();
+  expect(submissions).toBe(1);
+  expect(audit.providers).toEqual([]);
+  expect(audit.errors.join('\n')).not.toContain('browser@example.test');
+});

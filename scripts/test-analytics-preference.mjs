@@ -6,7 +6,8 @@ const { applyAnalyticsState, grantClarity } = await import("../lib/analyticsPref
 const originalWindow = globalThis.window;
 const originalDocument = globalThis.document;
 try {
-  // Browsers expose <section id="clarity"> as window.clarity on /privacy.
+  // Browsers expose an element with id="clarity" as window.clarity. Here that
+  // element is the cookies-page heading, not a Clarity function.
   const cookieWrites = [];
   globalThis.document = {
     get cookie() { return "_ga=old; _clck=old"; },

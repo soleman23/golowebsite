@@ -19,8 +19,9 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start -p ${PORT:-3000}",
-    "lint": "eslint app components lib middleware.ts next.config.mjs eslint.config.mjs && npm run lint:filters && npm run lint:content",
+    "lint": "eslint app components lib middleware.ts next.config.mjs eslint.config.mjs && npm run lint:filters && npm run lint:content && npm run lint:browser-routes",
     "lint:filters": "node scripts/check-filter-css.mjs",
+    "lint:browser-routes": "node scripts/check-browser-routes.mjs",
     "lint:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-content.mjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:attribution && npm run test:guard && npm run test:glossary && npm run test:rules && npm run test:rules-sources && npm run test:chooser && npm run test:analytics",
@@ -38,7 +39,14 @@
     "check:rules-sources": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-rules-sources.mjs",
     "check:rules-copy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-rules-copy.mjs",
     "reach:retry": "node --env-file-if-exists=.env --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/reach-retry.mjs",
-    "test:analytics": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-analytics-preference.mjs"
+    "test:analytics": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-analytics-preference.mjs",
+    "build:browser": "node scripts/browser-build.mjs",
+    "test:browser": "playwright test",
+    "test:browser:headed": "playwright test --headed",
+    "test:browser:debug": "playwright test --debug",
+    "test:browser:ci": "CI=true playwright test",
+    "test:browser:engines": "CI=true playwright test --config=playwright.engines.config.ts",
+    "check:cron:browser": "cd .browser-work && node scripts/check-standalone-cron.mjs"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
@@ -49,6 +57,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "1.65.2",
     "@types/node": "^24.19.4",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.0",
