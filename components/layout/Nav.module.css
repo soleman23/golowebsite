@@ -195,3 +195,18 @@
     display: flex;
   }
 }
+
+/* system-ui is wider than the Mac face. At 320px the logo, "Get the app",
+   and the menu button otherwise run past the screen and scroll the page
+   sideways. The button stays 42px tall; only the side padding gives way. */
+@media (max-width: 400px) {
+  .nav {
+    gap: 10px;
+  }
+  .mobileControls {
+    gap: 8px;
+  }
+  .cta {
+    padding-inline: 12px;
+  }
+}
