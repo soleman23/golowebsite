@@ -4,6 +4,8 @@ const cancelledRequestErrors = new Set([
   "net::ERR_ABORTED",
   "cancelled",
   "NS_BINDING_ABORTED",
+  // Linux WebKit's exact text for a load the browser itself aborted.
+  "Load request cancelled",
 ]);
 
 export function isCancelledRequest(errorText: string | undefined): boolean {
