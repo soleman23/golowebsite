@@ -40,13 +40,28 @@ test('allow persists; withdrawal reloads, clears cookies and stops requests', as
   expect(dataLayer).not.toMatch(/@/);
   await expect(page.locator('script[src*="clarity.ms"]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Allow analytics', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // The reload's tag request happens after AnalyticsLoader's deferred effect
+  // and Next's afterInteractive script. On WebKit and Firefox a poll for "at
+  // least one" succeeds on the pre-reload request, so the baseline was saved
+  // before the reload's own request. Wait for that script's load event. A
+  // cached tag still fires load and does not have to add a second request.
+  await page.addInitScript(() => {
+    document.addEventListener('load', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLScriptElement)) return;
+      if (!target.src.includes('googletagmanager.com/gtag/js')) return;
+      (window as Window & { __goloTagLoaded?: boolean }).__goloTagLoaded = true;
+    }, true);
+  });
   await page.reload();
+  await expect.poll(() => page.evaluate(() => {
+    const state = window as Window & { __goloAnalyticsConfigured?: boolean; __goloTagLoaded?: boolean };
+    return state.__goloAnalyticsConfigured === true && state.__goloTagLoaded === true;
+  })).toBe(true);
   const engine = page.context().browser()?.browserType().name();
-  if (engine === 'chromium') await expect.poll(() => audit.providers.length).toBe(2);
-  else await expect.poll(() => audit.providers.length).toBeGreaterThanOrEqual(1);
-  // WebKit can reload the fulfilled tag from its cache, so the second hit is
-  // not guaranteed. Withdrawal must not add a request on any engine.
   const grantedLoads = audit.providers.length;
+  if (engine === 'chromium') expect(grantedLoads).toBe(2);
+  else expect(grantedLoads).toBeGreaterThanOrEqual(1);
   await context.addCookies(['_ga', '_ga_BROWSER', '_clck', '_clsk'].map(name => ({ name, value: 'synthetic', url: origin })));
   const navigated = page.waitForEvent('framenavigated', frame => frame === page.mainFrame());
   await page.getByRole('button', { name: 'Decline analytics', exact: true }).click();
