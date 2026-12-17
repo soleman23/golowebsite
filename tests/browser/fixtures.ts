@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { isCancelledRequest, isIgnoredConsoleError, isIgnoredHttpStatus, isIgnoredPageError } from './audit-rules';
 export { expect };
 export const origin = 'http://127.0.0.1:3100';
 export const tag = 'https://www.googletagmanager.com/gtag/js?id=G-BROWSERTEST';
@@ -36,31 +37,23 @@ export const test = base.extend<{ audit: Audit }>({
     });
     context.on('page', page => {
       page.on('pageerror', error => {
-        // WebKit reports a cancelled Next prefetch as an uncaught access-control error.
-        if (error.message.includes('?_rsc=') && error.message.includes('due to access control checks')) return;
+        if (isIgnoredPageError(error.message)) return;
         errors.push(`Uncaught: ${error.message}`);
       });
       page.on('console', message => {
         if (message.type() !== 'error') return;
-        // WebKit logs this when it cancels a Next prefetch during navigation.
-        // The page then does a normal load. A different console error still fails.
-        if (message.text().includes('Failed to fetch RSC payload') && message.text().includes('Falling back to browser navigation')) return;
-        // Chromium prints this for the document 404 the test allowed. It does not name the URL.
-        if (allowedDocumentStatuses.has(404) && message.text() === 'Failed to load resource: the server responded with a status of 404 (Not Found)') return;
+        if (isIgnoredConsoleError(message.text(), allowedDocumentStatuses)) return;
         errors.push(`Console: ${message.text()}`);
       });
       page.on('response', response => {
         if (new URL(response.url()).origin !== origin || response.status() < 400) return;
-        // A 404 document is the page under test. A 404 stylesheet is not.
-        if (response.request().resourceType() === 'document' && allowedDocumentStatuses.has(response.status())) return;
+        if (isIgnoredHttpStatus(response.status(), response.request().resourceType(), allowedDocumentStatuses)) return;
         errors.push(`HTTP ${response.status()}: ${response.url()}`);
       });
       page.on('requestfailed', request => {
         // Next cancels prefetch/navigation requests when changing routes.
-        // Chromium says net::ERR_ABORTED, WebKit says cancelled, Firefox says
-        // NS_BINDING_ABORTED. HTTP errors are not in this list.
-        const cancelled = new Set(['net::ERR_ABORTED', 'cancelled', 'NS_BINDING_ABORTED']);
-        if (new URL(request.url()).origin === origin && !cancelled.has(request.failure()?.errorText ?? ''))
+        // HTTP errors are not in the cancellation list.
+        if (new URL(request.url()).origin === origin && !isCancelledRequest(request.failure()?.errorText))
           errors.push(`Resource: ${request.url()} ${request.failure()?.errorText}`);
       });
     });
