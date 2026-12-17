@@ -107,9 +107,24 @@ Add a `*.spec.ts` file under `tests/browser/`. Import `test` and `expect` from `
 - `npx playwright show-trace test-results/.../trace.zip` opens a failed test's trace. Traces are kept on failure only.
 - A horizontal-overflow failure names the element that crosses the viewport. A chip strip does not: its own scroller clips the chips.
 
+## Other browser engines
+
+The required pull-request check runs Chromium only. `npm run test:browser:engines` runs the same specs on WebKit and Firefox, through `playwright.engines.config.ts`. It does not add those browsers to `playwright.config.ts`, because `npm run test:browser:ci` would then run them on every pull request.
+
+```sh
+npx playwright install webkit firefox
+npm run test:browser:engines
+```
+
+GitHub Actions runs that command from `.github/workflows/browser-engines.yml` when someone starts it by hand. The job is named `webkit and firefox`. It is not `lint · typecheck · build` and it is not a required check. A weekly schedule is not in the file yet: GitHub will not dispatch a workflow that is not on `main`, so there is no hosted runtime to justify one. Add the schedule after the first hosted run is green. Failure traces upload for seven days, same paths as the Chromium job, and only after the browser step fails.
+
+The hosted WebKit is the Linux build. It is not Safari on a Mac or an iPhone. Use it for engine differences in layout, scrolling, focus, and storage. A failure there is a real compatibility bug. A pass there is not proof of iOS Safari.
+
+A cancelled Next prefetch is `net::ERR_ABORTED` in Chromium, `cancelled` in WebKit, and `NS_BINDING_ABORTED` in Firefox. WebKit can also raise an uncaught error whose text contains both `?_rsc=` and `due to access control checks`. The audit ignores those, and it ignores Chromium's exact `Failed to load resource: the server responded with a status of 404 (Not Found)` console line only when the spec allowed a document 404. `tests/browser/audit-rules.spec.ts` locks those boundaries: a connection error, a 500, a 404 stylesheet, a partial RSC message, a real `console.error`, and a request to `https://example.test` still fail. Other request failures and other uncaught errors still fail the test. On 15 December 2026 a local WebKit run reloaded the synthetic tag from cache, so the grant test requires two tag requests on Chromium and at least one on the other engines. It records that baseline only after the reloaded tag's load event, because a poll for "at least one" would succeed on the request from before the reload. Withdrawal must not add another request on any engine. That same local WebKit did not move document focus when Tab was pressed, so it is not evidence about the FAQ keyboard sequence. A hosted Linux WebKit run has not been measured. GitHub will not dispatch this workflow until the file is on `main`.
+
 ## Not covered
 
-WebKit and Firefox. Real Google or Clarity delivery, email, SMS, newsletter delivery, and database writes. The suite proves the site asked for the synthetic tag and that other outbound calls were blocked. It does not prove a third party received anything.
+Real Google or Clarity delivery, email, SMS, newsletter delivery, and database writes. The suite proves the site asked for the synthetic tag and that other outbound calls were blocked. It does not prove a third party received anything. Safari on macOS and iOS is not the Linux WebKit job, and that hosted job has not run yet.
 
 The server blocks Node sockets, so HTTP, HTTPS, TLS, and `fetch` cannot leave the process. `dns.lookup` and `dns.resolve` still run. A resolved address cannot open a socket, so it cannot deliver analytics, email, SMS, or a database query. That gap is recorded here rather than papered over.
 
