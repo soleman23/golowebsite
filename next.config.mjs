@@ -1,7 +1,14 @@
+import { sourceRevision } from "./scripts/source-revision.mjs";
+
+/** Full git SHA for this build, or "" when the checkout cannot be read. */
+const revision = sourceRevision();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Inlines the public commit into the server bundle. Not a secret.
+  ...(revision ? { env: { GOLO_SOURCE_REVISION: revision } } : {}),
   // Standalone output keeps the production server small and self-contained,
   // which is what Hostinger's Node.js hosting expects to run via `npm start`.
   output: "standalone",
@@ -51,19 +58,22 @@ const nextConfig = {
    * GA and the forms first.
    */
   async headers() {
+    const baseline = [
+      { key: "Strict-Transport-Security", value: "max-age=31536000" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=()",
+      },
+    ];
+    if (revision) baseline.push({ key: "X-Source-Revision", value: revision });
+
     return [
       {
         source: "/:path*",
-        headers: [
-          { key: "Strict-Transport-Security", value: "max-age=31536000" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-        ],
+        headers: baseline,
       },
       {
         // The home page points agents at its Markdown twin and the llms.txt

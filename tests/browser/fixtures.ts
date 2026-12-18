@@ -65,7 +65,13 @@ export const test = base.extend<{ audit: Audit }>({
 export async function ready(page: Page) {
   await expect.poll(() => page.evaluate(() => window.__goloAnalyticsAllowed)).toBe(false);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  // Linux WebKit left document.fonts.ready pending on /how-it-works after the
+  // heading was visible (run 50336785075). The site uses system fonts. A
+  // browser that settles the promise still wins the race immediately.
+  await page.evaluate(() => Promise.race([
+    document.fonts.ready,
+    new Promise((resolve) => window.setTimeout(resolve, 2000)),
+  ]));
 }
 export async function noOverflow(page: Page) {
   const geometry = await page.evaluate(() => {
