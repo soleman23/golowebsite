@@ -26,7 +26,9 @@ Healthy means:
 
 ## Deployed commit
 
-Hostinger does not write the git SHA to GitHub. `next.config.mjs` reads `GOLO_SOURCE_REVISION`, then `git rev-parse HEAD` when `.git` is present, then `GITHUB_SHA`. The value is published only when it is 40 hex characters. Uptime in `/api/health` is the process age, not the deploy time. A short uptime only means the process restarted.
+Hostinger does not write the git SHA to GitHub, and this site does not invent one. `next build` calls `scripts/source-revision.mjs` once. When `.git` is present (a directory, or the file a worktree uses), the value is `git rev-parse --verify HEAD`, including a detached HEAD. `GIT_DIR` and `GIT_WORK_TREE` are removed for that call. `GOLO_SOURCE_REVISION` and `GITHUB_SHA` cannot replace a readable checkout, and they are not used when `.git` is present but git fails. When `.git` is absent, a SHA is published only if those two variables are empty, equal, or only one is set. Two different values are omitted. The value is the commit git reported, not a hash of the built files, so uncommitted changes are invisible.
+
+That string is stored in the build's header manifest as `X-Source-Revision` and inlined into `/api/health`. Production does not call git again at startup. Changing either environment variable on the running process does not change the header or the JSON. If the build could not read one SHA, both are absent. Uptime in `/api/health` is the process age, not the deploy time. A short uptime only means the process restarted.
 
 ## A failed or stale deployment
 
@@ -69,7 +71,7 @@ The required job is the one in `.github/workflows/ci.yml`. It runs on every pull
 
 Request Codex with a comment `@codex review` on the pull request after the last push. Quote the head SHA it reviewed. A usage-limit message is not a review. Merge with `gh pr merge --merge --match-head-commit <sha>` and do not pass `--admin`.
 
-Action references are full commit SHAs, with the version in a trailing comment. Dependabot opens the update PRs (`.github/dependabot.yml`): at most two Actions PRs and three grouped npm minor/patch PRs a week. Next, React, and ESLint majors are ignored there.
+Action references are full commit SHAs, with the version in a trailing comment. Dependabot opens at most two Actions PRs and three npm PRs a week (`.github/dependabot.yml`). npm minors and patches are grouped. Every npm major is ignored, so an ungrouped major cannot take one of those three slots. Action majors can still open, up to the Actions limit. Dependabot security updates are a separate repository setting and stay disabled, so a vulnerable dependency does not open its own pull request.
 
 ## A failing browser test
 

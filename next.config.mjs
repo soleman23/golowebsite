@@ -1,14 +1,19 @@
 import { sourceRevision } from "./scripts/source-revision.mjs";
 
-/** Full git SHA for this build, or "" when the checkout cannot be read. */
+/**
+ * Captured once, when this file loads during `next build`.
+ * The header manifest stores it, and `env` inlines the same string into the
+ * server bundle. An empty string is still inlined, so the health route does
+ * not fall through to a runtime environment variable. Production `next start`
+ * reads the manifest and does not call git again.
+ */
 const revision = sourceRevision();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // Inlines the public commit into the server bundle. Not a secret.
-  ...(revision ? { env: { GOLO_SOURCE_REVISION: revision } } : {}),
+  env: { GOLO_SOURCE_REVISION: revision },
   // Standalone output keeps the production server small and self-contained,
   // which is what Hostinger's Node.js hosting expects to run via `npm start`.
   output: "standalone",

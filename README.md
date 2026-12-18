@@ -10,7 +10,7 @@ database and a real **SMS** endpoint for the hero "text me the link" form.
 - SMS via Twilio, with a safe **stub mode** when no credentials are set
 - No hardcoded secrets, ports, or domains — everything is env-driven
 - SEO: per-page metadata + Open Graph/Twitter tags, `robots.txt`, `sitemap.xml`
-- Health-check route at `/api/health` for uptime monitors. A build that can see git also sends `X-Source-Revision` and a `revision` field with the commit SHA.
+- Health-check route at `/api/health` for uptime monitors. A production build that can read git also sends `X-Source-Revision` and a `revision` field. Both are fixed at build. A runtime environment variable does not change them.
 - Accessible (semantic HTML, labels, keyboard nav, focus states, reduced-motion)
 
 ---

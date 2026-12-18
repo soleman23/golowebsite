@@ -24,16 +24,11 @@ updates:
           - minor
           - patch
     ignore:
-      # Next and React move together. A major is a planned migration, not a weekly PR.
-      - dependency-name: next
-        update-types:
-          - version-update:semver-major
-      - dependency-name: react
-        update-types:
-          - version-update:semver-major
-      - dependency-name: react-dom
-        update-types:
-          - version-update:semver-major
-      - dependency-name: eslint
+      # Groups cover minor and patch only. Any other major, not just Next,
+      # React, and ESLint, would open an ungrouped PR and use one of the
+      # three slots. Majors are a planned change. This does not enable
+      # Dependabot security updates; those are a separate repository setting
+      # and stay off.
+      - dependency-name: "*"
         update-types:
           - version-update:semver-major

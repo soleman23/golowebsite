@@ -7,17 +7,17 @@
  */
 
 import { NextResponse } from "next/server";
+import { normalizeRevision } from "@/scripts/revision-format.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  const revision = process.env.GOLO_SOURCE_REVISION ?? "";
-  // Same shape as scripts/source-revision.mjs. A bad env value is omitted.
-  const safeRevision = /^[0-9a-f]{40}$/.test(revision) ? revision : undefined;
+  // Inlined from next.config.mjs at build. Not read from the live process.
+  const revision = normalizeRevision(process.env.GOLO_SOURCE_REVISION);
   return NextResponse.json({
     status: "ok",
-    ...(safeRevision ? { revision: safeRevision } : {}),
+    ...(revision ? { revision } : {}),
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
   });
