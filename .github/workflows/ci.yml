@@ -70,6 +70,11 @@ jobs:
         if: '!cancelled()'
         run: npm run test:analytics
 
+      # Parser for the Codex review signal. No GitHub calls.
+      - name: Codex review state
+        if: '!cancelled()'
+        run: npm run test:codex-review
+
       # Lead attribution: the link dictionary and the landingSource rule
       # (scripts/test-attribution.mjs). Hermetic, no database.
       - name: Attribution tests
