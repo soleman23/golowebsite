@@ -35,7 +35,7 @@ jobs:
       # includes the July 2026 unsafe-checkout fix. v6 and v7 change credential
       # storage and pull_request_target, which this workflow does not use.
       # The SHA is v5.1.0. Dependabot updates the pin and this comment together.
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # setup-node v5 is frozen in September 2025. v7 still accepts
       # node-version-file and cache: npm, and v7.2 fixes Node manifest rate limits.
