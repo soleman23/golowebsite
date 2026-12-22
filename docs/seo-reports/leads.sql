@@ -92,7 +92,7 @@ labelled AS (
     kind,
     CASE
       WHEN "landingPath" IS NULL THEN '(not recorded)'
-      WHEN "landingPath" ~ '^/(features|how-it-works|games|blog|faq|about|contact|privacy|terms|cookies|acceptable-use|delete-account|glossary)?$'
+      WHEN "landingPath" ~ '^/(features|how-it-works|games|blog|faq|about|contact|privacy|terms|cookies|acceptable-use|delete-account|glossary|rules)?$'
         THEN "landingPath"
       WHEN "landingPath" ~ '^/games/(skins|nassau|overall-match|best-score|wolf|bingo-bango-bongo|scramble|closest-to-pin|longest-drive|birdies)$'
         THEN "landingPath"
