@@ -1,0 +1,62 @@
+name: Browser engines
+
+# Chromium stays in the required pull-request job. This workflow is not
+# that job and does not run on pull_request. It does not deploy.
+# Linux WebKit is not Safari on macOS or iOS.
+# Monday 07:15 UTC is after the green manual run of this file.
+# The schedule itself has not fired yet. workflow_dispatch stays.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 7 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-engines
+  cancel-in-progress: false
+
+jobs:
+  engines:
+    name: webkit and firefox
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build:browser
+
+      - name: Restore Playwright browsers
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-engines-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install WebKit and Firefox
+        run: npx playwright install --with-deps webkit firefox
+
+      - name: WebKit and Firefox
+        id: engines
+        run: npm run test:browser:engines
+
+      - name: Browser failure evidence
+        if: failure() && !cancelled() && steps.engines.outcome == 'failure'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: browser-engines-failure
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
