@@ -34,11 +34,12 @@ jobs:
       # Majors differ on purpose (#325). checkout v5 is the Node 24 line that
       # includes the July 2026 unsafe-checkout fix. v6 and v7 change credential
       # storage and pull_request_target, which this workflow does not use.
-      - uses: actions/checkout@v5
+      # The SHA is v5.1.0. Dependabot updates the pin and this comment together.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       # setup-node v5 is frozen in September 2025. v7 still accepts
       # node-version-file and cache: npm, and v7.2 fixes Node manifest rate limits.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Reads .nvmrc; keep the hPanel production runtime aligned with it.
           node-version-file: .nvmrc
@@ -74,6 +75,16 @@ jobs:
       - name: Codex review state
         if: '!cancelled()'
         run: npm run test:codex-review
+
+      # Public commit baked into /api/health. No network.
+      - name: Source revision
+        if: '!cancelled()'
+        run: npm run test:source-revision
+
+      # The browser server's socket and DNS guard. No network.
+      - name: Browser egress guard
+        if: '!cancelled()'
+        run: npm run test:browser-egress
 
       # Lead attribution: the link dictionary and the landingSource rule
       # (scripts/test-attribution.mjs). Hermetic, no database.
@@ -125,7 +136,7 @@ jobs:
       # Next still rebuilds changed modules from a restored cache; the cache
       # cannot by itself make a stale page pass.
       - name: Restore Next.js build cache
-        uses: actions/cache@v5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: .browser-work/.next/cache
           # Lockfile hash first, then the source hash. A source edit misses the
@@ -143,7 +154,7 @@ jobs:
 
       - name: Restore Playwright browsers
         if: "!cancelled() && steps.production_build.outcome == 'success'"
-        uses: actions/cache@v5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/ms-playwright
           # The lockfile hash changes when the pinned Playwright version changes.
@@ -163,7 +174,7 @@ jobs:
         if: failure() && !cancelled() && steps.browser.outcome == 'failure'
         # upload-artifact v5 still runs on Node 20. v6 is the Node 24 runtime.
         # v7's unzipped upload is opt-in and this step keeps the zipped report.
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: browser-failure-evidence
           path: |
