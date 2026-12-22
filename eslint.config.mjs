@@ -10,7 +10,17 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
-  { ignores: [".next/**", "node_modules/**", "public/**"] },
+  {
+    ignores: [
+      ".next/**",
+      "node_modules/**",
+      "public/**",
+      ".browser-work/**",
+      ".browser-work-cache/**",
+      "playwright-report/**",
+      "test-results/**",
+    ],
+  },
   // Name every source extension explicitly for the ESLint CLI, including
   // module/commonjs TypeScript files.
   { files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"] },

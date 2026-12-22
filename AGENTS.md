@@ -17,7 +17,7 @@ GitHub (issues, milestones, PRs, review threads) is the shared record. Decisions
 
 ## Production and permissions
 
-- **Merging to `main` is a production deploy.** Hostinger's managed Node.js hosting builds and publishes every merge; there's no deploy workflow, and `.github/workflows/ci.yml` only checks. Each PR also gets a Hostinger preview, linked in a bot comment with the commit it serves. The production Node version is set in hPanel (golo.golf → Settings) and should match `.nvmrc`; changing `.nvmrc` alone doesn't change it. Only the owner merges, deploys, enables auto-merge, or changes repository settings, rulesets, hPanel, domains or environment variables, each with authorization for that task.
+- **Merging to `main` is a production deploy.** Hostinger's managed Node.js hosting builds and publishes every merge; there's no deploy workflow, and `.github/workflows/ci.yml` only checks. Hostinger comments a `*.hostingersite.com` preview URL on each pull request. That comment is not evidence the app is running: issue #320 tracks previews that answered with Hostinger's own 404. Use CI and a local `npm run build:browser`. After a merge, `/api/health` and `X-Source-Revision` name the commit Hostinger built, when that build could read git. The production Node version is set in hPanel (golo.golf → Settings) and should match `.nvmrc`; changing `.nvmrc` alone doesn't change it. Only the owner merges, deploys, enables auto-merge, or changes repository settings, rulesets, hPanel, domains or environment variables, each with authorization for that task.
 - The website lead may publish task branches, open draft PRs, request reviews, and post factual comments on this repository's issues and PRs. Every comment and PR body an agent writes through the owner's account starts with the agent's name, so it isn't read as an owner decision.
 - An agent never pushes to `main` or to another agent's branch without the owner's go, never force-pushes, and never deletes branches, resets, removes untracked files or edits another agent's worktree. Read `git status` and `git worktree list` first. Preserve the owner's local design, SEO and output reference files, and keep unrelated files out of commits.
 - One issue's worth of change per PR, on a task branch named for the agent (`cursor/`, `claude/`, `codex/`), in its own worktree.
@@ -77,5 +77,5 @@ Cross-repository and cross-agent work is handed off in a GitHub comment on the i
 ## Where things are
 
 - `README.md`: setup, routes, deployment, dashboards. `BUILD-SPEC.md`: the original build spec. Use the existing design system and components.
-- `docs/operations.md`: recurring checks and who runs them, the release procedure, the measurement calendar, security header notes and the proposed `main` ruleset.
+- `docs/operations.md`: how to verify production, read CI, undo a bad release, the recurring checks and who runs them, the measurement calendar, security header notes, and the `main` ruleset.
 - `docs/seo-reports/`: monthly reports and checkpoint run sheets. `docs/glossary/`, `docs/rules/`: those features' specs and maintenance.
