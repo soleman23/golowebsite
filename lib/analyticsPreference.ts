@@ -340,7 +340,7 @@ export function grantClarity(): void {
  * which is the one certain way to end both trackers.
  */
 function stopClarity(): void {
-  // The privacy page has an id="clarity" section, not a tracker function.
+  // The cookies page heading id="clarity" is exposed as window.clarity.
   if (typeof window.clarity !== "function" || window.__goloClarityStopped) return;
   window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
   window.clarity("consent", false);

@@ -10,7 +10,7 @@ database and a real **SMS** endpoint for the hero "text me the link" form.
 - SMS via Twilio, with a safe **stub mode** when no credentials are set
 - No hardcoded secrets, ports, or domains — everything is env-driven
 - SEO: per-page metadata + Open Graph/Twitter tags, `robots.txt`, `sitemap.xml`
-- Health-check route at `/api/health` for uptime monitors
+- Health-check route at `/api/health` for uptime monitors. A production build that can read git also sends `X-Source-Revision` and a `revision` field. Both are fixed at build. A runtime environment variable does not change them.
 - Accessible (semantic HTML, labels, keyboard nav, focus states, reduced-motion)
 
 ---
@@ -359,7 +359,10 @@ website. Use a task branch for changes; pushing or deploying needs authorization
   standalone output. It does **not** apply database schema changes.
 - Apply any authorized schema change before deploying code that depends on it.
 - `.github/workflows/ci.yml` validates lint, types, offline tests, the production
-  build, and the standalone cron script. It does not deploy.
+  build, and the standalone cron script. It does not deploy. The job name
+  `lint · typecheck · build` is the required check on `main`.
+- How to verify production, read a failed deploy, and recover a bad release is
+  in `docs/operations.md`.
 - Hosting settings, domains, and environment changes are separate authorized tasks.
 
 `scripts/deploy.sh` and `ecosystem.config.js` are legacy VPS/PM2 helpers, not the
@@ -463,5 +466,9 @@ Adding a post or a game page is a data edit here — never a new page file.
   commit the output — don't hand-edit the PNGs.
 - **Fonts:** system UI stack only — nothing to install.
 - **Accent color** is a single CSS variable (`--accent`) in `app/globals.css`.
+
+## Browser regression checks
+
+Node 24. Install Chromium once with `npx playwright install chromium` (Linux CI adds `--with-deps`). Then `npm run build:browser` and either `npm run test:browser` or, for the CI retry rule, `npm run test:browser:ci`. The suite, isolation, cache, and failure artifacts are documented in [browser testing](docs/browser-testing.md).
 
 © 2026 GoLo Golf.
