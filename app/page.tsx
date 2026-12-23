@@ -72,13 +72,12 @@ const platforms = [
 
 /**
  * The store listings are the app's other identities, so they go on the
- * SoftwareApplication, not the Organization: each once its app is live and
- * its URL is a real listing (the App Store one falls back to "#get").
+ * SoftwareApplication, not the Organization: each while its app is live.
  */
 const storeListings = [
   capability("android-app").status === "live" ? siteConfig.googlePlayUrl : "",
   capability("ios-app").status === "live" ? siteConfig.appStoreUrl : "",
-].filter((url) => url.startsWith("https://"));
+].filter(Boolean);
 
 const homeJsonLd = {
   "@context": "https://schema.org",

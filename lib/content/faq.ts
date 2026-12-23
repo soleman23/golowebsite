@@ -53,7 +53,7 @@ export const faqCategories: FaqCategory[] = [
             id: "q-available",
             q: "Is GoLo available yet?",
             // claim-ok: only once the ios-app entry is live
-            a: "Yes. GoLo is on iPhone and Android, and the store links are on the home page.",
+            a: "Yes. GoLo is on the US App Store for iPhone (iOS 16.4 or later) and on Google Play for Android. It also runs in any phone browser, with the same account. The store links are on the home page.",
             link: { label: "GET THE APP →", href: "/#get" },
           }
         : {

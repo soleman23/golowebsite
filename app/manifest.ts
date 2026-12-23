@@ -8,7 +8,7 @@
  * pulled inside the safe zone. Ship only one and Android either double-rounds
  * the tile or crops the flag off. Both come out of scripts/generate-icons.mjs.
  *
- * `display: "browser"` is deliberate while the app isn't out: this is a
+ * `display: "browser"` is deliberate: this is a
  * marketing site, and a standalone window that hides the URL bar would dress
  * it up as the app it's advertising.
  */

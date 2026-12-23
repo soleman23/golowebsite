@@ -181,11 +181,22 @@ const OWNER_1015 = { by: "owner", date: "2026-10-15" } as const;
 
 /**
  * The Android launch, 2026-10-26: GoLo on Google Play
- * (play.google.com/store/apps/details?id=golf.golo.app); the iPhone app waits
- * on Apple, with no date; the web app at gologolf.netlify.app is open to
+ * (play.google.com/store/apps/details?id=golf.golo.app); the web app at gologolf.netlify.app is open to
  * anyone. Relayed from soleman23/golo, where it was checked.
  */
 const OWNER_1026 = { by: "owner", date: "2026-10-26" } as const;
+
+/**
+ * The iPhone launch, 2026-12-23: GoLo 1.3.0 on the US App Store
+ * (apps.apple.com/us/app/golo-golf-skins-side-games/id6827364597), free,
+ * iPhone only, iOS 16.4 or later. An agent read the version, price and minimum
+ * iOS from Apple's public listing that day; not the owner's confirmation.
+ */
+const STORE_CHECK_1223 = {
+  by: "app-check",
+  date: "2026-12-23",
+  appVersion: "1.3.0",
+} as const;
 
 /** The site's own wording before the registry existed, unchecked. */
 const SITE_COPY_1015 = { by: "site-copy", date: "2026-10-15" } as const;
@@ -515,7 +526,7 @@ export const capabilities = [
     label: "Runs in a browser",
     status: "live",
     summary:
-      "GoLo runs in a phone browser, iPhone included, with the same account as the Android app.",
+      "GoLo runs in a phone browser, iPhone included, with the same account as the iPhone and Android apps.",
     verified: OWNER_1026,
   },
   {
@@ -530,18 +541,18 @@ export const capabilities = [
   /* ---------------------------------------------------------- testing */
   {
     id: "ios-app",
-    label: "iPhone app",
-    // Built, not yet in the App Store: Apple's review hasn't started. Follows
-    // siteConfig.iosLive; see the note at the top of the file. It stays off
-    // the /features columns until it's live: neither "in testing with real
-    // groups" nor "on the list, not built" is true of it today.
+    label: "iPhone app on the App Store",
+    // Follows siteConfig.iosLive; see the note at the top of the file. While
+    // that's false it stays off the /features columns: neither "in testing
+    // with real groups" nor "on the list, not built" would be true of it.
     status: siteConfig.iosLive ? "live" : "testing",
     summary:
-      "The iPhone app, coming to the App Store. Until then, GoLo runs in Safari on iPhone.",
-    verified: OWNER_1026,
+      // claim-ok: the listing is public (STORE_CHECK_1223)
+      "The iPhone app, on the App Store. It needs iOS 16.4 or later.",
+    verified: STORE_CHECK_1223,
     roadmap: siteConfig.iosLive,
     // Only this capability may be excused by "coming soon" / "coming to"
-    // (scripts/check-content.mjs): it is built and waiting on the store.
+    // (scripts/check-content.mjs): it is built, and only a listing decides it.
     statusPhrases: ["coming soon", "coming to"],
     claimPhrases: [
       "iphone app",
