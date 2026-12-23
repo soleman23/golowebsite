@@ -102,7 +102,7 @@ Copy from [`.env.example`](.env.example). Never commit `.env`.
 | `RESEND_API_KEY`               | No\*\*   | Server-only | Resend API key — needed to email contact-form notifications |
 | `CONTACT_NOTIFY_EMAIL`         | No       | Server-only | Inbox that receives contact-form notifications (default `info@golo.golf`) |
 | `CONTACT_FROM_EMAIL`           | No       | Server-only | Sender address Resend sends as                      |
-| `NEXT_PUBLIC_APP_STORE_URL`    | No       | **Public**  | App Store link; read only once `siteConfig.iosLive` is true (falls back to `#get`) |
+| `NEXT_PUBLIC_APP_STORE_URL`    | No       | **Public**  | Ignored: the live listing (`id6827364597`) is in `lib/siteConfig.ts` |
 | `NEXT_PUBLIC_GOOGLE_PLAY_URL`  | No       | **Public**  | Ignored: the live listing (`id=golf.golo.app`) is in `lib/siteConfig.ts` |
 | `NEXT_PUBLIC_SITE_URL`         | No       | **Public**  | Canonical URL for SEO/OG tags                       |
 | `NEXT_PUBLIC_DOWNLOAD_URL`     | No       | **Public**  | Link texted to users                                |
@@ -118,15 +118,13 @@ Copy from [`.env.example`](.env.example). Never commit `.env`.
 
 ### Launch controls
 
-The Android app has been on Google Play since October 26, 2026, so the
-download row is always on: the hero and the closing CTA show the Google Play
-button, an App Store "coming soon" tile (not a link) and a line sending iPhone
-owners to the web app (`siteConfig.webAppUrl`). The hero keeps the "text me the
-link" capture under it. These are code facts in `lib/siteConfig.ts`, not env
-vars: on the day the App Store listing is public, set `iosLive: true` there
-and `NEXT_PUBLIC_APP_STORE_URL`, and the tile becomes the App Store link, the
-web-app line goes, and the `ios-app` capability, the FAQ, `/about` and the
-home `SoftwareApplication` follow.
+The Android app has been on Google Play since October 26, 2026 and the iPhone
+app on the US App Store since December 23, 2026, so the download row is always
+on: the hero and the closing CTA link to both listings. These are code facts in
+`lib/siteConfig.ts`, not env vars. `iosLive` drives the App Store link, the
+`ios-app` capability, the FAQ, `/about` and the home `SoftwareApplication`
+together; setting it false puts back the "coming soon" tile and wording, for
+use only if the listing is taken down.
 
 `NEXT_PUBLIC_APP_LIVE` is now the rest of the launch: while it's `false`,
 `/features` keeps "free while we're in beta", its pricing note and its launch

@@ -24,9 +24,12 @@ const INSTAGRAM_URL = "https://www.instagram.com/gologolfapp/";
 const GOOGLE_PLAY_URL =
   "https://play.google.com/store/apps/details?id=golf.golo.app";
 
+/** The iPhone app's US listing. Public since 2026-12-23. */
+const APP_STORE_URL =
+  "https://apps.apple.com/us/app/golo-golf-skins-side-games/id6827364597";
+
 /**
- * The web app: the same GoLo, in a browser. The iPhone path until the App
- * Store app is out. It serves noindex, so linking it doesn't put it in search.
+ * The web app: the same GoLo, in a browser. It serves noindex, so linking it doesn't put it in search.
  */
 const WEB_APP_URL = "https://gologolf.netlify.app";
 
@@ -105,13 +108,13 @@ export const siteConfig = {
   addressShort: "GoLo Golf LLC · Bend, Oregon",
 
   /**
-   * Store links. The App Store app isn't out (it waits on Apple), so
-   * StoreButtons shows "coming soon" in its place, never a link, until
-   * `iosLive` is true; this URL is read only then.
+   * Store links, both live and both in code. NEXT_PUBLIC_APP_STORE_URL is no
+   * longer read: `iosLive` flips the copy, so a link that waited on the
+   * hosting environment could ship "On iPhone & Android" with no button.
    */
-  appStoreUrl: process.env.NEXT_PUBLIC_APP_STORE_URL || "#get",
+  appStoreUrl: APP_STORE_URL,
   /**
-   * The live listing, in code. Deliberately not read from
+   * Deliberately not read from
    * NEXT_PUBLIC_GOOGLE_PLAY_URL: .env.example carried a placeholder
    * (id=com.golo.app, not the app's id), and an env file made from it would
    * point the button at a listing that doesn't exist.
@@ -119,10 +122,11 @@ export const siteConfig = {
   googlePlayUrl: GOOGLE_PLAY_URL,
   /**
    * Is the iPhone app in the App Store? A fact about the store, so it's code,
-   * not an env var: set it true, with NEXT_PUBLIC_APP_STORE_URL, the day the
-   * listing is public. The "ios-app" capability follows it.
+   * not an env var. True since 2026-12-23. The "ios-app" capability follows
+   * it, and so does every line of iPhone copy; set it false only if the
+   * listing is taken down.
    */
-  iosLive: false,
+  iosLive: true,
   webAppUrl: WEB_APP_URL,
 
   showStats: boolFlag(process.env.NEXT_PUBLIC_SHOW_STATS, true),
@@ -136,8 +140,8 @@ export const siteConfig = {
    * The full-launch switch: pricing and the Terms. While
    * false, /features keeps its "free, no ads" pill and pricing note,
    * and /blog keeps its build-notes pill. It no longer gates the store
-   * buttons: the Android app is live on Google Play, so the download row
-   * shows everywhere (StoreButtons; the App Store follows `iosLive`).
+   * buttons: both apps are out, so the download row shows everywhere
+   * (StoreButtons; the App Store link follows `iosLive`).
    */
   appLive: boolFlag(process.env.NEXT_PUBLIC_APP_LIVE, false),
 

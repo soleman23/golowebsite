@@ -132,3 +132,30 @@ test('newsletter validates locally and displays mocked submission success', asyn
   expect(audit.providers).toEqual([]);
   expect(audit.errors.join('\n')).not.toContain('browser@example.test');
 });
+test('both store buttons link to the live listings and send the same click event', async ({ page }) => {
+  const stores = [
+    ['app_store', 'Download on the App Store', 'https://apps.apple.com/us/app/golo-golf-skins-side-games/id6827364597'],
+    ['google_play', 'Get it on Google Play', 'https://play.google.com/store/apps/details?id=golf.golo.app'],
+  ] as const;
+  // The click event is what's under test, so the new tab never opens.
+  await page.addInitScript(() => {
+    window.addEventListener('click', event => {
+      if ((event.target as Element).closest?.('a[target="_blank"]')) event.preventDefault();
+    }, true);
+  });
+  await page.goto('/'); await ready(page);
+  await page.getByRole('region', { name: 'Analytics choice', exact: true }).getByRole('button', { name: /^Allow/ }).click();
+  await expect.poll(() => page.evaluate(() => window.__goloAnalyticsConfigured)).toBe(true);
+  for (const [section, placement] of [['#top', 'hero'], ['#get', 'final_cta']]) {
+    for (const [store, name, href] of stores) {
+      const link = page.locator(section).getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      await link.click();
+      const sent = await page.evaluate(() => (window.dataLayer ?? []).map(entry => Array.from(entry as ArrayLike<unknown>)).filter(entry => entry[1] === 'store_button_click').at(-1)?.[2]);
+      expect(sent).toMatchObject({ store, placement, destination_configured: true });
+    }
+  }
+  await expect(page.getByRole('main')).not.toContainText(/coming soon/i);
+});
