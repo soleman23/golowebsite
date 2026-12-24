@@ -8,10 +8,10 @@ name: Codex review signal
 # does not check out or run the pull request's code, and it has no secrets.
 # pull_request_target is intentionally not used.
 #
-# A quota or failed Codex response fails the check. A review of an older
-# commit fails the check. Recovery, if this check is later required and Codex
-# is down: an admin sets ruleset 29920662 enforcement to disabled, removes
-# this context, and sets enforcement back to active. Do not add a bypass actor.
+# The check is `failure` only for findings Codex marks unresolved on this
+# commit. A running, failed or quota-limited review, or a review of an older
+# commit, is `neutral`. A push doesn't start this workflow, so a head with no
+# "Codex review" check at all hasn't been reviewed. docs/codex-review-signal.md.
 
 on:
   issue_comment:
@@ -32,7 +32,7 @@ permissions:
 jobs:
   signal:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.issue.pull_request && github.event.comment.user.id == 199175422) }}
-    name: Codex review
+    name: Read Codex summary
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

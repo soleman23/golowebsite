@@ -1,10 +1,20 @@
 /** GitHub user id of chatgpt-codex-connector[bot], observed 18 December 2026. */
 export const CODEX_BOT_ID = 199175422;
 export const CODEX_BOT_LOGIN = "chatgpt-codex-connector[bot]";
+/** The check posted on the pull request. The workflow's job must not share it. */
+export const CHECK_NAME = "Codex review";
 
 const SHA = /^[0-9a-f]{40}$/;
 
-export function isCodexBot(user) {
+/**
+ * Codex's summary comment opens with this marker and then its state. Anchored
+ * to the start, so a reply that quotes the marker isn't read as a summary. All
+ * 171 state comments on this repository to 24 December 2026 open this way.
+ */
+const SUMMARY = /^\s*<!-- codex-pull-request-review-summary -->\s*<!-- codex-review-state:/;
+const STATE = /^\s*<!-- codex-pull-request-review-summary -->\s*<!-- codex-review-state:v1 ([\s\S]*?) -->/;
+
+function isCodexBot(user) {
   return Boolean(
     user &&
       user.type === "Bot" &&
@@ -13,79 +23,87 @@ export function isCodexBot(user) {
   );
 }
 
-export function parseCodexReviewState(body) {
-  if (typeof body !== "string") return null;
-  const match = body.match(/<!-- codex-review-state:v1 ([\s\S]*?) -->/);
-  if (!match) return null;
+function parseState(body) {
   try {
-    const parsed = JSON.parse(match[1]);
-    if (!parsed || typeof parsed !== "object" || !parsed.code_review) return null;
-    return parsed;
+    const parsed = JSON.parse(STATE.exec(body)[1]);
+    return parsed.code_review ? parsed : null;
   } catch {
     return null;
   }
 }
 
+const neutral = (reason) => ({ conclusion: "neutral", reason });
+const failure = (reason) => ({ conclusion: "failure", reason });
+
 /**
+ * `failure` means one thing: Codex finished reading this commit and marks a
+ * finding unresolved. Anything that isn't a finished review of this commit
+ * (running, failed, out of quota, an older commit, nothing at all) is
+ * `neutral`, so an outage never looks like a problem with the change.
+ *
  * @param {{ headSha: string, comments: Array<{ user?: object, body?: string, updated_at?: string, created_at?: string }> }} input
- * @returns {{ pass: boolean, reason: string }}
+ * @returns {{ conclusion: "success" | "failure" | "neutral", reason: string }}
  */
 export function evaluateCodexReview({ headSha, comments }) {
   if (typeof headSha !== "string" || !SHA.test(headSha)) {
-    return { pass: false, reason: "The pull request head is not a full commit SHA." };
+    return neutral("The pull request head is not a full commit SHA.");
   }
-  const states = [];
-  for (const comment of comments ?? []) {
-    if (!isCodexBot(comment.user)) continue;
-    const parsed = parseCodexReviewState(comment.body);
-    if (!parsed) continue;
-    states.push({
-      parsed,
-      updatedAt: String(comment.updated_at || comment.created_at || ""),
-    });
-  }
-  if (states.length === 0) {
-    const limited = (comments ?? []).some(
-      (comment) =>
-        isCodexBot(comment.user) &&
-        typeof comment.body === "string" &&
-        comment.body.includes("usage limits"),
+  const fromCodex = (comments ?? []).filter(
+    (comment) => isCodexBot(comment.user) && typeof comment.body === "string",
+  );
+  const at = (comment) => String(comment.updated_at || comment.created_at || "");
+  const newest = fromCodex
+    .filter((comment) => SUMMARY.test(comment.body))
+    .sort((left, right) => at(left).localeCompare(at(right)))
+    .at(-1);
+  if (!newest) {
+    return neutral(
+      fromCodex.some((comment) => comment.body.includes("usage limits"))
+        ? "Codex reported a usage limit. That is not a review."
+        : "Codex has posted no review summary on this pull request.",
     );
-    return {
-      pass: false,
-      reason: limited
-        ? "Codex reported a usage limit. That is not a completed review."
-        : "No Codex review state from the Codex bot.",
-    };
   }
-  states.sort((left, right) => left.updatedAt.localeCompare(right.updatedAt));
-  const code = states[states.length - 1].parsed.code_review;
-  if (!code || code.status !== "completed") {
-    return {
-      pass: false,
-      reason: `Codex code review status is ${code?.status ?? "missing"}. A failed or quota-limited review does not pass.`,
-    };
+  const state = parseState(newest.body);
+  if (!state) return neutral("Codex's newest summary couldn't be read, so nothing is assumed from it.");
+
+  const { code_review: code, security_review: security } = state;
+  if (code.status !== "completed") {
+    return neutral(`Codex's code review status is "${code.status ?? "missing"}". That is not a finished review.`);
   }
-  if (code.commit_sha !== headSha) {
-    return { pass: false, reason: "Codex reviewed a different commit than this head." };
+  if (code.commit_sha !== headSha) return neutral("Codex's last review is of a different commit.");
+  if (code.has_unresolved_findings === true) {
+    return failure("Codex reviewed this commit and marks at least one finding unresolved.");
   }
   if (code.has_unresolved_findings !== false) {
-    return { pass: false, reason: "Codex still has unresolved findings." };
+    return neutral("Codex's summary doesn't say whether findings are unresolved.");
   }
-  const security = states[states.length - 1].parsed.security_review;
-  if (security && typeof security.status === "string") {
-    if (security.status !== "completed") {
-      return { pass: false, reason: "Codex security review did not complete." };
-    }
-    if (security.commit_sha && security.commit_sha !== headSha) {
-      return { pass: false, reason: "Codex security review is for a different commit." };
-    }
+  if (security?.status) {
+    if (security.status !== "completed") return neutral("Codex's security review hasn't finished.");
+    if (security.commit_sha !== headSha) return neutral("Codex's security review is of a different commit.");
     if (security.has_unresolved_findings !== false) {
-      return { pass: false, reason: "Codex security review has unresolved findings." };
+      return failure("Codex's security review of this commit has findings it doesn't mark resolved.");
     }
   }
   return {
-    pass: true,
-    reason: "Codex completed a review of this commit and reported no unresolved findings.",
+    conclusion: "success",
+    reason:
+      "Codex reviewed this commit and its summary marks nothing unresolved. Read the review threads as well: the summary is Codex's own record, not a count of open threads.",
+  };
+}
+
+const TITLES = {
+  success: "Codex reviewed this commit",
+  failure: "Codex has unresolved findings on this commit",
+  neutral: "Not reviewed by Codex at this commit",
+};
+
+/** The body for POST /repos/{owner}/{repo}/check-runs. */
+export function checkRunFor(headSha, { conclusion, reason }) {
+  return {
+    name: CHECK_NAME,
+    head_sha: headSha,
+    status: "completed",
+    conclusion,
+    output: { title: TITLES[conclusion], summary: reason },
   };
 }

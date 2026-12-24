@@ -1,4 +1,10 @@
-import { evaluateCodexReview } from "./codex-review-state.mjs";
+/**
+ * Reads one pull request's Codex comments and says what they mean for its
+ * current head. With POST_CHECK=1 it posts the result as a check run and exits
+ * 0: the check carries the answer, and this process failing should only mean
+ * that it couldn't ask GitHub or couldn't post. docs/codex-review-signal.md.
+ */
+import { checkRunFor, evaluateCodexReview } from "./codex-review-state.mjs";
 
 const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 const repository = process.env.REPOSITORY || process.env.GITHUB_REPOSITORY;
@@ -49,23 +55,12 @@ const [thread, pull] = await Promise.all([
 ]);
 const headSha = pull.head?.sha ?? "";
 const result = evaluateCodexReview({ headSha, comments: thread });
-console.log(result.reason);
+console.log(`${result.conclusion}: ${result.reason}`);
 console.log(headSha);
 
-if (process.env.POST_CHECK === "1" && /^[0-9a-f]{40}$/.test(headSha)) {
+if (process.env.POST_CHECK === "1") {
   await github(`/repos/${repository}/check-runs`, {
     method: "POST",
-    body: JSON.stringify({
-      name: "Codex review",
-      head_sha: headSha,
-      status: "completed",
-      conclusion: result.pass ? "success" : "failure",
-      output: {
-        title: result.pass ? "Codex reviewed this commit" : "Codex review does not cover this commit",
-        summary: result.reason,
-      },
-    }),
+    body: JSON.stringify(checkRunFor(headSha, result)),
   });
 }
-
-process.exit(result.pass ? 0 : 1);
