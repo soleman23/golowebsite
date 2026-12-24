@@ -478,6 +478,12 @@ const skins: GameDetailCopy = {
 // src/components/scoring/PressSheet.jsx keeps the original running or closes
 // it through the hole.
 //
+// The start-hole and close wording follows GOLO-382 (golo#1205, merged to
+// staging as fb4998f): startOptionsFor starts a press on an unplayed hole on
+// screen when the side was already 2 down, otherwise on the next hole, asks
+// "Has hole N been played?" when a side has no score there, and a close
+// settles through startHole - 1. Not yet checked against a production build.
+//
 // The worked example was entered hole by hole through that build's own UI
 // (local-only, no account) on 2026-11-03: Lost Tracks, Tournament tees, Match
 // Play, Gross, a $5 Overall Match, Mike scoring against Tom. Every amount is
@@ -493,7 +499,7 @@ const overallMatch: GameDetailCopy = {
   deeperReading: { href: "/blog/pressing", label: "Deeper reading: when calling a press is fair, and when it’s rude →" },
   kicker: "MATCH PLAY · PRESSES FROM 2 DOWN",
   tagline:
-    "One match over all eighteen holes, for one amount. Fall two holes behind and you can press: a fresh match from the next hole to the 18th, at two, three or four times the amount.",
+    "One match over all eighteen holes, for one amount. Fall two holes behind and you can press: a fresh match from the next hole to be played through the 18th, at two, three or four times the amount.",
   metaDescription:
     "How GoLo’s Overall Match works: one 18-hole match, presses from 2 down at two to four times the amount, two a round, and a worked settle-up.",
   traits: ["2–12 players by format", "Match play", "Presses from 2 down", "18 holes"],
@@ -514,12 +520,12 @@ const overallMatch: GameDetailCopy = {
     {
       n: "3",
       title: "Press from 2 down",
-      body: "Once a side is 2 or more down, it can press: a new match from the next hole to the 18th, at two, three or four times the match amount. The scorer enters it from the side games on the live scoreboard, on the hole that put the side 2 down, before moving on. Nothing opens on its own.",
+      body: "Once a side is 2 or more down, it can press: a new match from the next hole to be played through the 18th, at two, three or four times the match amount. Pressed on the hole that put the side 2 down, it starts on the next hole; pressed on a tee before anyone has played that hole, it starts there. The scorer enters it from the side games on the live scoreboard, and the press sheet shows the start hole before anyone confirms. Nothing opens on its own.",
     },
     {
       n: "4",
       title: "Keep the original, or close it",
-      body: "When the press goes in, the scorer picks what happens to the match underneath. Keep it running and it plays through the 18th beside the press. Close it and it settles where it stands: the side that’s up takes the amount there and then.",
+      body: "When the press goes in, the scorer picks what happens to the match underneath. Keep it running and it plays through the 18th beside the press. Close it and it settles where it stands through the hole before the press starts: the side that’s up takes the amount there and then, and the press takes every hole after that, with no gap and no hole counted twice.",
     },
     {
       n: "5",
@@ -534,7 +540,7 @@ const overallMatch: GameDetailCopy = {
     rows: [
       { title: "When a side can press", detail: "2 or more down in the match, with a hole still to play and the match not yet decided", value: "2 DOWN" },
       { title: "What it’s worth", detail: "A multiple of the match amount, picked on the press sheet. There’s no press for the same amount", value: "×2 · ×3 · ×4" },
-      { title: "Which holes it covers", detail: "From the hole after the one on screen through the 18th, scored as a match of its own. Open it before moving on", value: "NEXT HOLE TO 18" },
+      { title: "Which holes it covers", detail: "From the next hole to be played through the 18th, scored as a match of its own. If a side has no score for the hole on screen, the app asks whether it has been played", value: "NEXT HOLE TO 18" },
       { title: "How many", detail: "Two a round on the game, shared by every pair. A press that’s already decided still counts", value: "2 A ROUND" },
       { title: "Who opens it", detail: "The scorer, from the side games on the live scoreboard, once the group agrees. It never opens on its own", value: "THE SCORER" },
     ],
@@ -650,7 +656,7 @@ const overallMatch: GameDetailCopy = {
   faqs: gameFaqs("overall-match", [
     { q: "What is the Overall Match in GoLo?", a: "One match over all eighteen holes, scored as match play, for one amount. Two players or two teams play it head to head; with three or four players and no teams every pair plays its own match, and in a scramble every pair of teams does. In a nine-hole round it runs over the nine, and so do its presses. It’s the game GoLo takes presses on." },
     { q: "How is it different from a Nassau?", a: "A Nassau is three matches: the front nine, the back nine and the overall eighteen, each for the amount. The Overall Match is the eighteen on its own. GoLo’s Nassau takes no presses, so a group that presses puts the Overall Match on the card, alone or beside a Nassau." },
-    { q: "When can you press?", a: "Once a side is 2 or more down in the match, as long as the match isn’t already decided and it isn’t the last hole. A press starts on the hole after the one on screen and runs to the 18th, so the scorer opens it on the hole that put the side 2 down, before moving on. The press sheet shows the start hole." },
+    { q: "When can you press?", a: "Once a side is 2 or more down in the match, as long as the match isn’t already decided and it isn’t the last hole. A press starts on the next hole to be played and runs to the 18th: opened on the hole that put the side 2 down, it starts on the next hole; opened on a tee before the hole is played, it starts on that hole. When a side has no score for the hole on screen, the app asks “Has hole N been played?” and doesn’t pick an answer for you; an answer that can’t apply is shown greyed out with the reason. If the hole has been played, the press sheet lists the scores it will save for it. The sheet shows the start hole, and where a closed match settles, before anyone confirms." },
     { q: "How much is a press worth?", a: "Two, three or four times the match amount, picked on the press sheet. On a $5 match that’s $10, $15 or $20. GoLo has no press for the same amount as the match." },
     { q: "How many presses can we have?", a: "Two a round on the Overall Match, shared by every pair playing it. A press still counts once it’s decided, and GoLo has no undo for a press, so check the sheet before you confirm." },
     { q: "Can you press a press?", a: "Not in GoLo. A press only opens from the main match’s standing, so a side that’s 2 down in a press but level in the match can’t press. Plenty of groups allow it; keep that one on the card." },
