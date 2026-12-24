@@ -87,6 +87,7 @@ const FORMATS = [
   "scramble",
   "match-play",
   "stroke-play",
+  "stableford",
   "quota",
   "other",
 ];
@@ -94,9 +95,11 @@ const FORMATS = [
 // One or two digits per part, like GoLo's 0.6.2. A dotted phone number
 // (555.123.4567) has longer groups and fails, so it can't reach the summary.
 /**
- * Formats GoLo runs today, per lib/content/capabilities.ts (game-library,
- * overall-match-presses, and the scramble team handicap). The summary shows
+ * Formats GoLo runs today, per lib/content/capabilities.ts. The summary shows
  * which logged formats are in it, so the study can't imply GoLo runs the rest.
+ * "junk" isn't here: GoLo has no junk board (greenies and sandies are Skins
+ * options). scripts/test-testing-summary.mjs checks this list against the
+ * registry, so a status change there fails the test until this follows.
  */
 const IN_GOLO = new Set([
   "nassau",
@@ -107,8 +110,10 @@ const IN_GOLO = new Set([
   "closest-to-pin",
   "longest-drive",
   "birdies",
-  "junk",
   "overall-match",
+  "match-play",
+  "stroke-play",
+  "stableford",
   "scramble",
   // Teams playing best ball are in the app (lib/content/features.ts and the
   // real round on /how-it-works).

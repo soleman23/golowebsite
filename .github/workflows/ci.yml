@@ -109,6 +109,10 @@ jobs:
         if: '!cancelled()'
         run: npm run test:chooser
 
+      - name: Testing summary tests
+        if: '!cancelled()'
+        run: npm run test:testing-summary
+
       - name: Rules tests
         if: '!cancelled()'
         run: npm run test:rules
