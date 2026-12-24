@@ -159,3 +159,12 @@ test('both store buttons link to the live listings and send the same click event
   }
   await expect(page.getByRole('main')).not.toContainText(/coming soon/i);
 });
+test('every page offers the iPhone app to Safari', async ({ page }) => {
+  // Safari on iPhone draws the banner itself, so the tag is all the site
+  // controls. One home page, one text page, one post: they build metadata
+  // three different ways, and any of them could drop the layout's value.
+  for (const path of ['/', '/faq', '/blog/who-pays-first']) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveAttribute('content', 'app-id=6827364597');
+  }
+});

@@ -24,9 +24,11 @@ const INSTAGRAM_URL = "https://www.instagram.com/gologolfapp/";
 const GOOGLE_PLAY_URL =
   "https://play.google.com/store/apps/details?id=golf.golo.app";
 
+/** The iPhone app's App Store id, in the listing's URL and the Safari banner. */
+const APP_STORE_ID = "6827364597";
+
 /** The iPhone app's US listing. Public since 2026-12-23. */
-const APP_STORE_URL =
-  "https://apps.apple.com/us/app/golo-golf-skins-side-games/id6827364597";
+const APP_STORE_URL = `https://apps.apple.com/us/app/golo-golf-skins-side-games/id${APP_STORE_ID}`;
 
 /**
  * The web app: the same GoLo, in a browser. It serves noindex, so linking it doesn't put it in search.
@@ -112,6 +114,7 @@ export const siteConfig = {
    * longer read: `iosLive` flips the copy, so a link that waited on the
    * hosting environment could ship "On iPhone & Android" with no button.
    */
+  appStoreId: APP_STORE_ID,
   appStoreUrl: APP_STORE_URL,
   /**
    * Deliberately not read from
