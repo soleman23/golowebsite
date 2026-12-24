@@ -39,7 +39,7 @@ These add to the rules at the top of `TEMPLATE.md`.
 
 - **Every number names its source and date range,** so it can be reproduced. Where a source has nothing, write "not available". Never estimate.
 - **Search Console and GA4 stay in separate tables.** Search Console is the property's totals. GA4 is a sample of visitors who chose analytics in Privacy choices, with GPC respected. No rate takes its numerator from one and its denominator from the other, and there's no blended funnel rate.
-- **A store click isn't an install.** `store_button_click` counts clicks to Google Play and, since #343 went live on 2026-12-23 at 07:43 PST, to the App Store; split it by `store`. It doesn't count taps on Safari's App Store banner (#344). Verified acquisition comes only from store or app attribution where it exists; if none is read, write "not available".
+- **A store click isn't an install.** `store_button_click` counts clicks to Google Play and, since #343 (merged 2026-12-23 at 07:43 PST, live after that deploy), to the App Store. Split it by `store` if Admin → Custom definitions lists that parameter; if it doesn't, write "not available" for the split. It doesn't count taps on Safari's App Store banner (#344). Verified acquisition comes only from store or app attribution where it exists; if none is read, write "not available".
 - **No search text.** The events never carry it, and nothing here asks for it. Failed searches are read from `result_bucket` and `match_type`.
 - **Time zones:** Search Console days and GA4 (reporting time zone Los Angeles) are Pacific. `leads.sql` takes UTC bounds: for a window ending on day D, `end_at` is the day after D at 00:00 UTC.
 - **Incomplete days:** Search Console runs about two days behind and marks the latest days "Data is still being collected". If the window's last day isn't complete on the run date, read Search Console as soon as it is and record that date. Don't shorten the window: L+28 has to match the 28-day prelaunch baseline.
@@ -164,7 +164,7 @@ The owner approved the eight expansion batches before L+28. All 166 terms were l
    ```
 
 4. **C:** URL Inspection on the page, Sitemaps, and Generative AI features for the window.
-5. **D:** GA4 for the window, `localhost`, `127.0.0.1` and medium `qa` left out, `store_button_click` split by `store`. Term and destination splits start at 2026-11-06.
+5. **D:** GA4 for the window, `localhost`, `127.0.0.1` and medium `qa` left out, `store_button_click` split by `store` if that dimension is registered. Term and destination splits start at 2026-11-06.
 
 - **Ranking movement:** run B twice, for 2026-10-29 – 2026-11-25 and 2026-11-26 – 2026-12-23 (28 days each), and pass the first as `--baseline` to the second. Compare `/glossary`'s position and the Glossary / definitions row.
 - **Which terms and categories draw queries:** from B's queries, list the ones that name a published term and map each to the term's slug by hand. From D, `glossary_term_open` by `term_id` and by `category`.

@@ -214,8 +214,8 @@ Then the actions, as issue links: anything broken, a dimension missing from the 
 | B, exact URL, whole window | 2026-11-07 – 2027-01-01 | `~/gsc/rules-L56/page` |
 | B, first half | 2026-11-07 – 2026-12-04 | already in `~/gsc/rules-L28/page` (0 clicks, 345 impressions, 46.1) |
 | B, second half | 2026-12-05 – 2027-01-01 | `~/gsc/rules-L56/page-half2` |
-| C | on the day | notes only |
-| D | 2026-11-07 – 2027-01-01, `localhost` and medium `qa` left out, `store_button_click` split by `store` | notes only |
+| C | with A and B, about January 4 | notes only |
+| D | 2026-11-07 – 2027-01-01, `localhost` and medium `qa` left out, `store_button_click` split by `store` if that dimension is registered | notes only |
 | E | `start_at=2026-11-07`, `end_at=2027-01-02` | notes only |
 
 ```bash
