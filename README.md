@@ -127,10 +127,11 @@ Safari's App Store banner (`itunes` in `app/layout.tsx`) together; setting it
 false puts back the "coming soon" tile and wording, for use only if the listing
 is taken down.
 
-`NEXT_PUBLIC_APP_LIVE` is now the rest of the launch: while it's `false`,
-`/features` keeps "free while we're in beta", its pricing note and its launch
-quick answer, and `/blog` keeps its build-notes pill. It no longer touches the
-store buttons.
+`NEXT_PUBLIC_APP_LIVE` is now the rest of the launch, pricing and the Terms:
+while it's `false`, `/features` keeps its "Free · no ads" pill, its pricing note
+and its "Where do I get it, and what does it cost?" answer, the home FAQ keeps
+its "What it costs" link, and `/blog` keeps its status pill. It doesn't touch
+the store buttons.
 
 `NEXT_PUBLIC_TERMS_PUBLISHED` gates `/terms`. The current copy is authorized as
 interim website Terms but must be approved or replaced before

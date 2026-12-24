@@ -21,7 +21,7 @@ Use this wording everywhere a profile or listing asks for a description. It matc
 
 > GoLo is a golf scorekeeping app that runs side games, applies handicaps and works out who owes whom. It never holds or moves money.
 
-Before launch, add "In private testing" wherever a status field exists. Don't describe a feature the registry doesn't list as live, and don't give user counts, round counts or ratings unless there's a record behind them.
+Where a profile has a status field, GoLo is released: on the web, on Google Play (2026-10-26) and on the US App Store (2026-12-23). Don't describe a feature the registry doesn't list as live, and don't give user counts, round counts or ratings unless there's a record behind them.
 
 ## Profiles
 
@@ -44,39 +44,30 @@ Use this file's description for every profile, link back to https://www.golo.gol
 **Split launch (2026-10-26):** Android went live on Google Play before iOS. The
 download row, CTA labels, closing-band copy, FAQ availability answers, `/about`
 status and the home `SoftwareApplication` were moved off `appLive` and onto the
-`android-app` / `ios-app` capabilities, so steps 4 and 5 below now describe
-only what `appLive` still controls (/features pricing and beta lines, the /blog
-pill). **App Store (2026-12-23):** `iosLive` is true and both listings are in
+`android-app` / `ios-app` capabilities, so the steps
+below describe only what `appLive` still controls. **App Store (2026-12-23):** `iosLive` is true and both listings are in
 `lib/siteConfig.ts`. Neither `NEXT_PUBLIC_APP_STORE_URL` nor
 `NEXT_PUBLIC_GOOGLE_PLAY_URL` is read any more, so hPanel needs no change.
 
 `NEXT_PUBLIC_*` values are inlined at build time. In hPanel, **Apply changes** immediately redeploys whatever `main` is at that moment. A merge to `main` also deploys on its own, a few minutes later, with the flags as they were.
 
+What's left is `NEXT_PUBLIC_APP_LIVE`, the switch for final pricing and approved Terms:
+
 1. **Preconditions.**
-   - Both store listings are published, and their URLs are copied.
+   - The price is decided. Today it's free, with no ads and no in-app purchases, and the site says so.
    - The Terms are approved or replaced by counsel. README and `app/(content)/terms/page.tsx` make this a condition of setting `NEXT_PUBLIC_APP_LIVE=true`.
-2. **Merge the launch PR first** (copy, pricing, the `offers` block). It deploys with `appLive` still false, so gate everything in it on `siteConfig.appLive`, or for iPhone copy on `siteConfig.iosLive` / `capability("ios-app")` (`store-apps` was split into `android-app` and `ios-app` on 2026-10-26). If something can't be gated, run Apply as soon as the merge deploy finishes, so the ungated copy isn't live alone for long.
+2. **Merge any copy change first.** It deploys with `appLive` still false, so gate it on `siteConfig.appLive`. If something can't be gated, run Apply as soon as the merge deploy finishes, so the ungated copy isn't live alone for long.
 3. **Set the environment in hPanel** (Websites → golo.golf → Environment variables), then Apply once with all of these set:
    - `NEXT_PUBLIC_APP_LIVE=true`
-   - `NEXT_PUBLIC_DOWNLOAD_URL`: the URL the "text me the link" SMS sends. It falls back to the site URL, not a store. Check `SMS_MESSAGE_TEMPLATE` reads right for launch.
    - `NEXT_PUBLIC_TERMS_PUBLISHED=true`, if the approved Terms go public at the same time. This links /terms, indexes it and adds it to the sitemap.
 4. **What changes on its own** when `appLive` is true. Check each on the live site:
-   - **Hero:** store buttons appear above the phone capture. The capture stays, with the prompt "or text me the link:".
-   - **Closing bands:** store buttons replace the phone capture. The lead says "Download GoLo…", and the fine print reads "On iPhone & Android".
-   - **The /games closing-band lead** says to download it.
-   - **CTA labels:** "Get the app", in the nav pill and its mobile version. The footer's "Launch link" becomes "Download".
-   - **`capabilities.ts`:** not driven by `appLive`. `android-app` is already live; `ios-app` follows `siteConfig.iosLive` and joins the /features roadmap's "In the app today" only then.
-   - **FAQ:** "Is GoLo available yet?" answers yes, and the tablet answer names the apps.
-   - **/features:** the "When does it launch?" quick answer disappears, the roadmap heading drops "We're in beta", and the "Free while we're in beta" pill and pricing note disappear.
-   - **/blog and /faq:** the prelaunch status pills disappear.
-   - **Home `SoftwareApplication`:** `operatingSystem` gains "iOS, Android", and `sameAs` lists both store listings.
-5. **What doesn't change on its own.** Do these in the launch PR:
-   - Pricing: once it's decided, update the FAQ pricing answers and add an `offers` block to the home `SoftwareApplication` with the real price. Don't add `aggregateRating` until real ratings exist.
-   - Check the fine print ("On iPhone & Android", `finalCtaFine` in `lib/content/nav.ts`) against the pricing decision.
-   - Update `web-app` in `capabilities.ts` if the browser version is retired.
-6. **The waiting list.** Every capture before launch promised "Text me the link when it's live". Decide whether and how the stored `PhoneLead` numbers get that text on launch day, and who sends it. Sending is outside this site. Check the consent wording on the capture form before anything goes out.
+   - **/features:** the "FREE · NO ADS" pill, the pricing note (`#pricing`) and the "Where do I get it, and what does it cost?" quick answer disappear.
+   - **Home:** the "What it costs" link under the FAQ disappears, and the `SoftwareApplication` offer's URL becomes `/features` instead of `/features#pricing`.
+   - **/blog:** the status pill disappears.
+   - **Not driven by `appLive`:** the store buttons, the "Get the app" labels, the closing band, the FAQ's availability answers, `capabilities.ts` and the `SoftwareApplication`'s platforms and store listings. Android's are on in code; the iPhone's follow `siteConfig.iosLive`.
+5. **What doesn't change on its own.** If the price changes from free, update the FAQ pricing answers, `pricing` in `lib/content/features.ts`, the "Where do I get it" answer and the home `offers` block, which states a price of 0. Don't add `aggregateRating` until real ratings exist.
+6. **The waiting list.** Settled: the owner said on 2026-12-24 that nobody had signed up for a launch text, so none is owed.
 7. **Afterwards:**
    - Run `npm run lint:content` with `NEXT_PUBLIC_APP_LIVE=true`. It should pass.
-   - Run URL Inspection on `/` in Search Console and request indexing.
-   - Point the Instagram bio link at the home page.
-   - Publish a short product-update post with the date and the platforms.
+   - Ask the owner before requesting indexing of `/` in Search Console.
+   - The Instagram bio link and the launch post (`/blog/golo-on-the-app-store`) were done for the iPhone launch.
