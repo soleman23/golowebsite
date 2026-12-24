@@ -208,10 +208,11 @@ export const privacyDoc: LegalDoc = {
   kicker: "LEGAL",
   lead: "What the app collects, what happens when you delete your account, and the separate choices for website analytics.",
   dateLabel: "Last updated",
-  // Set to the day this version deploys (the Google Play install-referrer
-  // disclosure, after golowebsite#143; before it, golo#803, #120 and #122).
-  effective: "October 27, 2026",
-  effectiveISO: "2026-10-27",
+  // Set to the day this version deploys (the summary's notifications line,
+  // checked against app 1.3.0; before it, the Google Play install-referrer
+  // disclosure after golowebsite#143, golo#803, #120 and #122).
+  effective: "December 23, 2026",
+  effectiveISO: "2026-12-23",
   entity: siteConfig.addressShort,
   intro: privacyIntro,
   short: {
@@ -225,7 +226,7 @@ export const privacyDoc: LegalDoc = {
       },
       {
         tag: "NO ADS",
-        text: "GoLo runs no ads and sends no marketing pushes. Notifications are round activity, and they're switchable.",
+        text: "GoLo runs no ads and sends no marketing pushes. Notifications are round activity, and all but round invites are switchable.",
       },
       {
         tag: "YOUR CALL",
