@@ -3,8 +3,8 @@
  * the category for search, lead and the download row, beside the
  * live-leaderboard phone mockup.
  *
- * The download row is always on: the Android app is on Google Play. The
- * App Store slot says "coming soon" until siteConfig.iosLive (StoreButtons).
+ * The download row is always on: the App Store and Google Play
+ * (StoreButtons).
  */
 
 import { heroHeading } from "@/lib/content";

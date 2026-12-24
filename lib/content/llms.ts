@@ -11,7 +11,7 @@ export const llmsCopy = {
   status:
     capability("ios-app").status === "live"
       ? // claim-ok: only once the ios-app entry is live
-        "GoLo is available on iPhone and Android."
+        `GoLo is on the App Store for iPhone (${siteConfig.appStoreUrl}) and on Google Play for Android (${siteConfig.googlePlayUrl}), and runs in a phone browser (${siteConfig.webAppUrl}).`
       : `GoLo is on Google Play for Android and runs in a phone browser (${siteConfig.webAppUrl}). The iPhone app is coming to the App Store.`,
   /** The settle-up entry's money limit, word for word. */
   money: capability("settle-up").limits?.find((l) => /money/i.test(l)) ?? "",

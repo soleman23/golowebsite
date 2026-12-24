@@ -70,7 +70,7 @@
   font-size: 18px;
 }
 
-/* The App Store slot before the app is out: the button's shape, but glass
+/* The App Store slot without a live listing (siteConfig.iosLive): the button's shape, but glass
    instead of white and no lift, so it reads as a notice, not a link. */
 .soon {
   background: var(--glass-chrome);

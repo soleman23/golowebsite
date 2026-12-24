@@ -367,12 +367,13 @@ export const settleBreakdown: SettleBreakdown[] = [
   { label: "Best Score +$9" },
 ];
 
-export type LockerFormatRow = { format: string; record: string; net: string };
+export type LockerStatRow = { label: string; detail: string; value: string };
 
-export const lockerFormats: LockerFormatRow[] = [
-  { format: "Nassau", record: "14–6", net: "+$180" },
-  { format: "Skins", record: "9–11", net: "−$45" },
-  { format: "Best Score", record: "17–3", net: "+$96" },
+/** Season figures for the same 28 rounds the card's header counts. */
+export const lockerStats: LockerStatRow[] = [
+  { label: "Win rate", detail: "17 of 28", value: "61%" },
+  { label: "Best", detail: "single round", value: "+$64" },
+  { label: "In the crew", detail: "of 9", value: "2nd" },
 ];
 
 export const transferRows: TransferRow[] = [

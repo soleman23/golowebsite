@@ -41,7 +41,7 @@ registerHooks({
 const { subscribeSchema, textLinkSchema } = await import(
   new URL("../lib/validation.ts", import.meta.url).href
 );
-const { campaignTags, playStoreUrl, sourceName } = await import(
+const { appStoreCampaignUrl, campaigns, campaignTags, playStoreUrl, sourceName } = await import(
   new URL("../lib/campaigns.ts", import.meta.url).href
 );
 
@@ -400,9 +400,40 @@ let playCases = 0;
   );
 }
 
+// Apple's campaign link: the provider token and one label on the App Store
+// listing. The label is the dictionary campaign, or "website" without one.
+let appleCases = 0;
+{
+  const APPLE = "https://apps.apple.com/us/app/golo-golf-skins-side-games/id6827364597";
+  const PT = "129215873";
+  const check = (name, got, want) => {
+    appleCases += 1;
+    if (got === want) passed += 1;
+    else failures.push(`appStoreCampaignUrl: ${name}: got ${got}, expected ${want}`);
+  };
+  const link = (ct) => `${APPLE}?pt=${PT}&ct=${ct}&mt=8`;
+  check("the tent's campaign is the label", appStoreCampaignUrl(APPLE, PT, TABLE_TENT), link("golo_launch_2026q4_sim_bay"));
+  check("a profile link's campaign is the label", appStoreCampaignUrl(APPLE, PT, INSTAGRAM_BIO), link("golo_prelaunch_2026q4"));
+  check("no landing says website", appStoreCampaignUrl(APPLE, PT, undefined), link("website"));
+  check("a direct visit says website", appStoreCampaignUrl(APPLE, PT, { landingPath: "/" }), link("website"));
+  check(
+    "a source with no dictionary campaign says website, never its name",
+    appStoreCampaignUrl(APPLE, PT, { landingSource: "chatgpt.com", landingMedium: null, landingCampaign: null, landingContent: null }),
+    link("website"),
+  );
+  check("a placeholder href is left alone", appStoreCampaignUrl("#get", PT, TABLE_TENT), "#get");
+  check(
+    "a non-Apple URL is left alone",
+    appStoreCampaignUrl("https://play.google.com/store/apps/details?id=golf.golo.app", PT, TABLE_TENT),
+    "https://play.google.com/store/apps/details?id=golf.golo.app",
+  );
+  // App Store Connect's link builder takes at most 30 characters.
+  for (const { id } of campaigns) check(`${id} fits Apple's 30 characters`, id.length <= 30, true);
+}
+
 if (failures.length) {
   for (const line of failures) console.error(line);
   console.error(`\n${failures.length} failed, ${passed} passed.`);
   process.exit(1);
 }
-console.log(`Attribution: ${passed} cases passed (${cases.length} attribution + 2 page-path cases per form × ${forms.length} forms, + the table tent URL, + ${playCases} Play referrer cases).`);
+console.log(`Attribution: ${passed} cases passed (${cases.length} attribution + 2 page-path cases per form × ${forms.length} forms, + the table tent URL, + ${playCases} Play referrer cases, + ${appleCases} App Store campaign cases).`);

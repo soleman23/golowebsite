@@ -220,7 +220,7 @@ export const featureBlocks: FeatureBlock[] = [
     kicker: "HISTORY, STATS & YOUR LOCKER",
     status: TODAY,
     title: "A season-long record of who actually wins.",
-    lead: 'Every round is saved with its scores, its games and its results, so the guy who claims he "always" takes the back nine can be checked. Your Locker keeps your season and all-time net, your record in each format, and your record against each regular.',
+    lead: 'Every round is saved with its scores, its games and its results, so the guy who claims he "always" takes the back nine can be checked. Your Locker keeps your season and all-time net, your win rate and your best round, and the home screen ranks everyone you play with by net.',
     checklist: [
       {
         lead: "Season and all-time net",
@@ -231,8 +231,8 @@ export const featureBlocks: FeatureBlock[] = [
         rest: "reopen any card, see every hole and every side game.",
       },
       {
-        lead: "Head-to-head",
-        rest: "your record against each regular.",
+        lead: "Group standings",
+        rest: "everyone you play with, ranked by net for the season or all time.",
       },
     ],
     visualSide: "left",

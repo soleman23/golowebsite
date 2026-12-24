@@ -102,7 +102,7 @@ Copy from [`.env.example`](.env.example). Never commit `.env`.
 | `RESEND_API_KEY`               | No\*\*   | Server-only | Resend API key — needed to email contact-form notifications |
 | `CONTACT_NOTIFY_EMAIL`         | No       | Server-only | Inbox that receives contact-form notifications (default `info@golo.golf`) |
 | `CONTACT_FROM_EMAIL`           | No       | Server-only | Sender address Resend sends as                      |
-| `NEXT_PUBLIC_APP_STORE_URL`    | No       | **Public**  | App Store link; read only once `siteConfig.iosLive` is true (falls back to `#get`) |
+| `NEXT_PUBLIC_APP_STORE_URL`    | No       | **Public**  | Ignored: the live listing (`id6827364597`) is in `lib/siteConfig.ts` |
 | `NEXT_PUBLIC_GOOGLE_PLAY_URL`  | No       | **Public**  | Ignored: the live listing (`id=golf.golo.app`) is in `lib/siteConfig.ts` |
 | `NEXT_PUBLIC_SITE_URL`         | No       | **Public**  | Canonical URL for SEO/OG tags                       |
 | `NEXT_PUBLIC_DOWNLOAD_URL`     | No       | **Public**  | Link texted to users                                |
@@ -118,15 +118,14 @@ Copy from [`.env.example`](.env.example). Never commit `.env`.
 
 ### Launch controls
 
-The Android app has been on Google Play since October 26, 2026, so the
-download row is always on: the hero and the closing CTA show the Google Play
-button, an App Store "coming soon" tile (not a link) and a line sending iPhone
-owners to the web app (`siteConfig.webAppUrl`). The hero keeps the "text me the
-link" capture under it. These are code facts in `lib/siteConfig.ts`, not env
-vars: on the day the App Store listing is public, set `iosLive: true` there
-and `NEXT_PUBLIC_APP_STORE_URL`, and the tile becomes the App Store link, the
-web-app line goes, and the `ios-app` capability, the FAQ, `/about` and the
-home `SoftwareApplication` follow.
+The Android app has been on Google Play since October 26, 2026 and the iPhone
+app on the US App Store since December 23, 2026, so the download row is always
+on: the hero and the closing CTA link to both listings. These are code facts in
+`lib/siteConfig.ts`, not env vars. `iosLive` drives the App Store link, the
+`ios-app` capability, the FAQ, `/about`, the home `SoftwareApplication` and
+Safari's App Store banner (`itunes` in `app/layout.tsx`) together; setting it
+false puts back the "coming soon" tile and wording, for use only if the listing
+is taken down.
 
 `NEXT_PUBLIC_APP_LIVE` is now the rest of the launch: while it's `false`,
 `/features` keeps "free while we're in beta", its pricing note and its launch
@@ -165,12 +164,15 @@ removed on October 20, 2026 (see "Microsoft Clarity (off)" below).
   opt-out build read only that key and treat a missing value as allowed.
 - "Privacy choices" in the footer links to `/privacy#analytics-choices`, the
   persistent control. The same control is on `/cookies`.
-- Not governed by the choice: the Google Play button's install referrer.
+- Not governed by the choice: the campaign names in the store buttons' links.
   When the landing carried a campaign from the link dictionary
   (`lib/campaigns.ts`), the Play link adds its source, medium and campaign as
   `&referrer=` (`playStoreUrl`), whatever the analytics choice, because it's
-  part of the link the visitor follows. No cookie and nothing personal. The
-  privacy policy says so under Website Analytics → "Links to Google Play".
+  part of the link the visitor follows. The App Store link carries GoLo's
+  provider token and one label, that campaign or `website`
+  (`appStoreCampaignUrl`); installs show in App Store Connect → Analytics →
+  Campaigns once a label has five of them. No cookie and nothing personal. The privacy
+  policy says so under Website Analytics → "Links to the app stores".
 - Withdrawal reloads the page because Google documents `ga-disable-<ID>` only
   when it's set before gtag runs; a fresh page without the script is what
   guarantees collection has ended.
