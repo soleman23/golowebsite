@@ -122,9 +122,10 @@ The Android app has been on Google Play since October 26, 2026 and the iPhone
 app on the US App Store since December 23, 2026, so the download row is always
 on: the hero and the closing CTA link to both listings. These are code facts in
 `lib/siteConfig.ts`, not env vars. `iosLive` drives the App Store link, the
-`ios-app` capability, the FAQ, `/about` and the home `SoftwareApplication`
-together; setting it false puts back the "coming soon" tile and wording, for
-use only if the listing is taken down.
+`ios-app` capability, the FAQ, `/about`, the home `SoftwareApplication` and
+Safari's App Store banner (`itunes` in `app/layout.tsx`) together; setting it
+false puts back the "coming soon" tile and wording, for use only if the listing
+is taken down.
 
 `NEXT_PUBLIC_APP_LIVE` is now the rest of the launch: while it's `false`,
 `/features` keeps "free while we're in beta", its pricing note and its launch
