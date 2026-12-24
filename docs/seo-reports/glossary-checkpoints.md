@@ -12,7 +12,7 @@ The four post-launch readings of `/glossary`, with the same definitions each tim
 |---|---|---|---|---|
 | Launch + 7 days | Thu 2026-11-05 | 2026-10-29 – 2026-11-04 (7 days) | `2026-12.md` | filed in `2026-12.md` (#229); Search Console cells final, re-read 2026-11-09 |
 | Launch + 28 days | Thu 2026-11-26 | 2026-10-29 – 2026-11-25 (28 days) | `2026-12.md` | filed in `2026-12.md` (#316) on 2026-12-15; read November 30–December 1, late against the 2026-11-26 run date |
-| Launch + 56 days | Thu 2026-12-24 | 2026-10-29 – 2026-12-23 (56 days) | `2027-01.md` | pending |
+| Launch + 56 days | Thu 2026-12-24 | 2026-10-29 – 2026-12-23 (56 days) | `2027-01.md` | partly filed in `2027-01.md` on 2026-12-24: E and the first half of B; A, C, D and the second half of B pending until December 23 is complete |
 | Launch + 90 days | Wed 2027-01-27 | 2026-10-29 – 2027-01-26 (90 days) | `2027-02.md` | pending |
 
 November 26 is Thanksgiving and December 24 is Christmas Eve. A late run keeps its window and records the day it actually ran. The dates come from `date -j -v+Nd -f %F 2026-10-29 +%F`.
@@ -39,7 +39,7 @@ These add to the rules at the top of `TEMPLATE.md`.
 
 - **Every number names its source and date range,** so it can be reproduced. Where a source has nothing, write "not available". Never estimate.
 - **Search Console and GA4 stay in separate tables.** Search Console is the property's totals. GA4 is a sample of visitors who chose analytics in Privacy choices, with GPC respected. No rate takes its numerator from one and its denominator from the other, and there's no blended funnel rate.
-- **A store click isn't an install.** `store_button_click` counts clicks to Google Play. Verified acquisition comes only from store or app attribution where it exists; if none is read, write "not available".
+- **A store click isn't an install.** `store_button_click` counts clicks to Google Play and, since #343 went live on 2026-12-23 at 07:43 PST, to the App Store; split it by `store`. It doesn't count taps on Safari's App Store banner (#344). Verified acquisition comes only from store or app attribution where it exists; if none is read, write "not available".
 - **No search text.** The events never carry it, and nothing here asks for it. Failed searches are read from `result_bucket` and `match_type`.
 - **Time zones:** Search Console days and GA4 (reporting time zone Los Angeles) are Pacific. `leads.sql` takes UTC bounds: for a window ending on day D, `end_at` is the day after D at 00:00 UTC.
 - **Incomplete days:** Search Console runs about two days behind and marks the latest days "Data is still being collected". If the window's last day isn't complete on the run date, read Search Console as soon as it is and record that date. Don't shorten the window: L+28 has to match the 28-day prelaunch baseline.
@@ -86,7 +86,7 @@ Property "GoLo Golf" (README § Where the dashboards live). Date range = the win
 
 - **Before the first read (L+7): check the custom definitions.** Admin → Custom definitions should list event-scoped dimensions for `result_bucket`, `match_type`, `term_id`, `destination_type` and the glossary's `category`. The README records 20 registered before the glossary existed. `category` was already among them ("Blog category"); the other four were registered on 2026-11-05, after the L+7 read, with the owner's approval (`2026-12.md` § D). GA4 doesn't backfill a dimension registered later, so report any rate that needs a missing dimension as "not available before <registration date>". Registering one is a change to the GA4 property for the owner to approve, not part of this run.
 - **Glossary landing visits:** sessions whose landing page is `/glossary` (Reports → Engagement → Landing page). Also engaged sessions.
-- **Event counts:** `glossary_search`, `glossary_filter`, `glossary_term_open`, `glossary_cta_click`, `share_click` with a `term_id`, and on `/glossary` `store_button_click` and `cta_click` (`page: "glossary"`).
+- **Event counts:** `glossary_search`, `glossary_filter`, `glossary_term_open`, `glossary_cta_click`, `share_click` with a `term_id`, and on page path `/glossary` `store_button_click` (which has no `page` parameter) and `cta_click` (`page: "glossary"`).
 - **Rates**, exactly as `docs/analytics-data-notes.md` § Glossary events and reporting definitions defines them: glossary-to-product CTR, store-click rate, search success, zero-result rate. Print each rate with its numerator and denominator.
 - **Zero-result rate, split:** `glossary_search` with `result_bucket` `0`, by `category`. In the code, `match_type` is `none` exactly when there are no results (`lib/content/glossary/search.ts`), so the `match_type: none` count must equal the `result_bucket: 0` count. If they differ, say so; it means an event or a dimension is wrong. A zero inside a category can be a term that lives in another category.
 - **Newsletter signup rate:** not measured; the hub has no newsletter band while #121 is on hold.
@@ -153,7 +153,18 @@ The owner approved the eight expansion batches before L+28. All 166 terms were l
 
 ## Launch + 56 days: 2026-12-24
 
-**Status: pending.** Window 2026-10-29 – 2026-12-23. Reads: A, B, C, D, E.
+**Status: partly filed in `2027-01.md` on 2026-12-24.** Window 2026-10-29 – 2026-12-23. Reads: A, B, C, D, E. Done: E (final) and B for the first 28 days (final, from the L+28 export). Still to read, keeping the window, once December 23 is complete in Search Console:
+
+1. **A:** Performance → Search results, Web, 2026-10-29 – 2026-12-23, no other filter. Export to `~/gsc/glossary-L56/property`.
+2. **B, whole window:** the same dates with Page → Exact URL `https://www.golo.golf/glossary`. Export to `~/gsc/glossary-L56/page`. Repeat with "URLs containing" `/glossary` and note any difference.
+3. **B, second half:** the exact-URL filter with 2026-11-26 – 2026-12-23. Export to `~/gsc/glossary-L56/page-half2`. The first half is already in `~/gsc/glossary-L28/page`:
+
+   ```bash
+   node scripts/gsc-groups.mjs ~/gsc/glossary-L56/page-half2 --baseline ~/gsc/glossary-L28/page
+   ```
+
+4. **C:** URL Inspection on the page, Sitemaps, and Generative AI features for the window.
+5. **D:** GA4 for the window, `localhost`, `127.0.0.1` and medium `qa` left out, `store_button_click` split by `store`. Term and destination splits start at 2026-11-06.
 
 - **Ranking movement:** run B twice, for 2026-10-29 – 2026-11-25 and 2026-11-26 – 2026-12-23 (28 days each), and pass the first as `--baseline` to the second. Compare `/glossary`'s position and the Glossary / definitions row.
 - **Which terms and categories draw queries:** from B's queries, list the ones that name a published term and map each to the term's slug by hand. From D, `glossary_term_open` by `term_id` and by `category`.

@@ -11,10 +11,12 @@ The four post-launch readings of `/rules`, with the same definitions each time (
 - Launch + 28 is late and partly filed: read E only. Reads A–D wait for the owner's dashboard session listed on #316.
 - Launch + 56 runs on 2027-01-02.
 
+**Status on 2026-12-24:** launch + 28 is filed in `2027-01.md`, reads A–E. Launch + 56 is next, on 2027-01-02. No L+56 figure exists yet.
+
 | Checkpoint | Run on | Window (Pacific days) | Filed in | Status |
 |---|---|---|---|---|
 | Launch + 7 days | 2026-11-14 | 2026-11-07 – 2026-11-13 (7 days) | `2026-12.md` | filed in `2026-12.md` (#311, merged 2026-11-17; follow-up #312) |
-| Launch + 28 days | 2026-12-05 | 2026-11-07 – 2026-12-04 (28 days) | `2027-01.md` | partly filed in `2027-01.md` (#316): read E on 2026-12-15; A–D pending an owner read |
+| Launch + 28 days | 2026-12-05 | 2026-11-07 – 2026-12-04 (28 days) | `2027-01.md` | filed in `2027-01.md` (#316 and its continuation): read 2026-12-15, late against the 2026-12-05 run date |
 | Launch + 56 days | 2027-01-02 | 2026-11-07 – 2027-01-01 (56 days) | `2027-02.md` | scheduled |
 | Launch + 90 days | 2027-02-05 | 2026-11-07 – 2027-02-04 (90 days) | `2027-03.md` | scheduled |
 
@@ -189,7 +191,7 @@ Then the actions, as issue links: anything broken, a dimension missing from the 
 
 ## Launch + 28 days
 
-**Status: late, partly filed.** Window L – L+27, the same length as the baseline. Reads: A, B, C, D, E. Read E ran on 2026-12-15 and is in `2027-01.md`. A–D wait on the owner's Search Console and GA4 and keep this window. Before 2026-12-15, `leads.sql` didn't list `/rules`, so a lead landing there would have shown as "(other path)" (#315).
+**Status: filed in `2027-01.md`, read 2026-12-15.** Window L – L+27, the same length as the baseline. Reads: A, B, C, D, E. Before 2026-12-15, `leads.sql` didn't list `/rules`, so a lead landing there would have shown as "(other path)" (#315).
 
 | Table | Source |
 |---|---|
@@ -202,7 +204,26 @@ Then the actions, as issue links: anything broken, a dimension missing from the 
 
 ## Launch + 56 days
 
-**Status: scheduled.** Window L – L+55. Reads: A, B, C, D, E.
+**Status: scheduled for 2027-01-02.** Window L – L+55 (2026-11-07 – 2027-01-01). Reads: A, B, C, D, E.
+
+**Before the run.** January 1 won't be complete in Search Console on January 2; read A–C once it is, about January 4, and keep the window. Then, in order:
+
+| Read | Dates | Export to |
+|---|---|---|
+| A, property | 2026-11-07 – 2027-01-01 | `~/gsc/rules-L56/property` |
+| B, exact URL, whole window | 2026-11-07 – 2027-01-01 | `~/gsc/rules-L56/page` |
+| B, first half | 2026-11-07 – 2026-12-04 | already in `~/gsc/rules-L28/page` (0 clicks, 345 impressions, 46.1) |
+| B, second half | 2026-12-05 – 2027-01-01 | `~/gsc/rules-L56/page-half2` |
+| C | on the day | notes only |
+| D | 2026-11-07 – 2027-01-01, `localhost` and medium `qa` left out, `store_button_click` split by `store` | notes only |
+| E | `start_at=2026-11-07`, `end_at=2027-01-02` | notes only |
+
+```bash
+node scripts/gsc-groups.mjs ~/gsc/rules-L56/property --baseline ~/gsc/rules-baseline/complete-2026-11-14
+node scripts/gsc-groups.mjs ~/gsc/rules-L56/page-half2 --baseline ~/gsc/rules-L28/page
+```
+
+The window is twice the baseline's length, so say so next to the first command's Δ columns. `~/gsc/rules-L28/page` holds only `Queries.csv` and `Dates.csv`, which is enough for the query groups. For the position comparison use the chart totals, not the groups.
 
 - **Ranking movement:** run B twice, for L – L+27 and L+28 – L+55 (28 days each), and pass the first as `--baseline` to the second. Compare `/rules`' position and the Rules of Golf row.
 - **Which situations and rules draw queries:** from B's queries, list the ones that ask about one situation or rule and map each to its record id by hand (`lost-ball`, `rule-18`). From D, `rules_scenario_open` by `scenario_id` and `rules_rule_open` by `rule_number`, each by `source`.
