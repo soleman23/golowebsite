@@ -211,8 +211,8 @@ export const privacyDoc: LegalDoc = {
   // Set to the day this version deploys (the summary's notifications line,
   // checked against app 1.3.0; before it, the Google Play install-referrer
   // disclosure after golowebsite#143, golo#803, #120 and #122).
-  effective: "December 23, 2026",
-  effectiveISO: "2026-12-23",
+  effective: "December 24, 2026",
+  effectiveISO: "2026-12-24",
   entity: siteConfig.addressShort,
   intro: privacyIntro,
   short: {
