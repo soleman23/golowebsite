@@ -187,7 +187,7 @@ export const posts: Post[] = [
     // android-app, ios-app, live-follow, share-card, settle-up,
     // overall-match-presses, game-library and gps-yardages. Handicap
     // allowances, tees per player and the hole a press starts on are left out:
-    // the registry hasn't been checked against 1.3.0 on those.
+    // the registry hadn't been checked against 1.3.0 when this was written.
     date: "2026-12-23",
     readMins: 2,
     hero: {

@@ -73,7 +73,7 @@ export const faqCategories: FaqCategory[] = [
       {
         id: "q-start-round",
         q: "How do I start a round?",
-        a: "Pick the course, pick the tees, add your players, stack the games you’re playing, and tee off. Setup is four screens and takes about as long as loading the cart.",
+        a: "Pick the course, pick the tees, add your players, stack the games you’re playing, and tee off. Setup is five short steps and takes about as long as loading the cart.",
       },
       {
         id: "q-need-first-tee",
@@ -103,7 +103,7 @@ export const faqCategories: FaqCategory[] = [
       {
         id: "q-fix-score",
         q: "Can I fix a score after the hole?",
-        a: "Yes. Tap any hole, change the number, and every total, press and result recalculates. Everyone in the round sees the correction, so nobody is arguing from an old screen.",
+        a: "Yes. Tap any hole, change the number, and the totals, games and presses recalculate. Everyone in the round sees the correction, so nobody is arguing from an old screen. One exception: a match you closed when you pressed keeps the amount it settled at.",
       },
       {
         id: "q-pickup",
@@ -127,12 +127,12 @@ export const faqCategories: FaqCategory[] = [
       {
         id: "q-gross-only",
         q: "Can we just play gross?",
-        a: "Sure. Turn net off and every game scores straight up. You can also run one game net and another gross in the same round — the strokes only apply where you asked for them.",
+        a: "Sure. Set the round to Gross and nobody gets strokes in any game. In a net round, Skins has its own Net or Gross setting, so gross skins can sit beside a net Nassau. Every other game follows the round.",
       },
       {
         id: "q-no-index",
         q: "What if someone doesn’t know their index?",
-        a: "Put in an honest estimate and move on, or play the round gross. You can change an index mid-round and everything recalculates — which is also how you settle the “he’s not a 12” conversation.",
+        a: "Put in an honest estimate and move on, or play the round gross. The organizer can change an index mid-round, and the strokes are dealt again on every hole already played. That stops once there’s a press, a match closed by one, or a locked settle-up, so have the “he’s not a 12” conversation early.",
       },
     ],
   },
@@ -245,7 +245,7 @@ export const faqCategories: FaqCategory[] = [
       {
         id: "q-sell",
         q: "Do you sell my data or run ads?",
-        a: "No, and no. GoLo shows no ads, sends no marketing pushes, and never sells personal information. The only notifications we send are live scoring, round activity, and “time to settle up” — each switchable.",
+        a: "No, and no. GoLo shows no ads, sends no marketing pushes, and never sells personal information. Notifications cover live scoring, round activity, finished rounds, side-game terms, settle-up requests and your crew, each with its own switch. Invites to a round always arrive.",
       },
       {
         id: "q-delete",
@@ -308,7 +308,7 @@ export const faqCategories: FaqCategory[] = [
       {
         id: "q-wrong-course",
         q: "I picked the wrong course or the wrong tees.",
-        a: "Change it in the round settings. Pars and stroke index reload from the right card and every net score, skin and press recalculates on the spot.",
+        a: "The organizer can change it in Setup during the round. Pars and stroke index reload from the right card, and the net scores and games recalculate. Once there’s a press, a match closed by one, or a locked settle-up, the tees and the card can’t change for that round, so check them before anyone presses.",
       },
       {
         id: "q-bug",
