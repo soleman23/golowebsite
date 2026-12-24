@@ -81,7 +81,7 @@ The required job is the one in `.github/workflows/ci.yml`. It runs on every pull
 
 `Browser engines` is manual plus `15 7 * * 1`. It does not deploy. Linux WebKit is not Safari. Failure artifacts are kept seven days and only after the browser step fails.
 
-Request Codex with a comment `@codex review` on the pull request after the last push. Quote the head SHA it reviewed. A usage-limit message is not a review. Merge with `gh pr merge --merge --match-head-commit <sha>` and do not pass `--admin`.
+Request Codex with a comment `@codex review` on the pull request after the last push. Quote the head SHA it reviewed. A usage-limit message is not a review. The `Codex review` check, when there is one, says whether Codex finished reviewing the current commit; it isn't required, and no check means not reviewed (`docs/codex-review-signal.md`). Merge with `gh pr merge --merge --match-head-commit <sha>` and do not pass `--admin`.
 
 Action references are full commit SHAs, with the version in a trailing comment. Dependabot opens at most two Actions PRs and three npm PRs a week (`.github/dependabot.yml`). npm minors and patches are grouped. Every npm major is ignored, so an ungrouped major cannot take one of those three slots. Action majors can still open, up to the Actions limit. Dependabot security updates are a separate repository setting and stay disabled, so a vulnerable dependency does not open its own pull request.
 
