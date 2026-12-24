@@ -164,12 +164,15 @@ removed on October 20, 2026 (see "Microsoft Clarity (off)" below).
   opt-out build read only that key and treat a missing value as allowed.
 - "Privacy choices" in the footer links to `/privacy#analytics-choices`, the
   persistent control. The same control is on `/cookies`.
-- Not governed by the choice: the Google Play button's install referrer.
+- Not governed by the choice: the campaign names in the store buttons' links.
   When the landing carried a campaign from the link dictionary
   (`lib/campaigns.ts`), the Play link adds its source, medium and campaign as
   `&referrer=` (`playStoreUrl`), whatever the analytics choice, because it's
-  part of the link the visitor follows. No cookie and nothing personal. The
-  privacy policy says so under Website Analytics → "Links to Google Play".
+  part of the link the visitor follows. The App Store link carries GoLo's
+  provider token and one label, that campaign or `website`
+  (`appStoreCampaignUrl`); installs show in App Store Connect → Analytics →
+  Campaigns once a label has five of them. No cookie and nothing personal. The privacy
+  policy says so under Website Analytics → "Links to the app stores".
 - Withdrawal reloads the page because Google documents `ga-disable-<ID>` only
   when it's set before gtag runs; a fresh page without the script is what
   guarantees collection has ended.

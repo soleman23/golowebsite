@@ -134,7 +134,7 @@ test('newsletter validates locally and displays mocked submission success', asyn
 });
 test('both store buttons link to the live listings and send the same click event', async ({ page }) => {
   const stores = [
-    ['app_store', 'Download on the App Store', 'https://apps.apple.com/us/app/golo-golf-skins-side-games/id6827364597'],
+    ['app_store', 'Download on the App Store', 'https://apps.apple.com/us/app/golo-golf-skins-side-games/id6827364597?pt=129215873&ct=website&mt=8'],
     ['google_play', 'Get it on Google Play', 'https://play.google.com/store/apps/details?id=golf.golo.app'],
   ] as const;
   // The click event is what's under test, so the new tab never opens.
@@ -158,6 +158,15 @@ test('both store buttons link to the live listings and send the same click event
     }
   }
   await expect(page.getByRole('main')).not.toContainText(/coming soon/i);
+});
+test('a campaign landing names its campaign in both store links', async ({ page }) => {
+  await page.goto('/?utm_source=table_tent&utm_medium=print&utm_campaign=golo_launch_2026q4_sim_bay&utm_content=qr'); await ready(page);
+  for (const section of ['#top', '#get']) {
+    await expect(page.locator(section).getByRole('link', { name: 'Download on the App Store', exact: true }))
+      .toHaveAttribute('href', 'https://apps.apple.com/us/app/golo-golf-skins-side-games/id6827364597?pt=129215873&ct=golo_launch_2026q4_sim_bay&mt=8');
+    await expect(page.locator(section).getByRole('link', { name: 'Get it on Google Play', exact: true }))
+      .toHaveAttribute('href', /&referrer=utm_source%3Dtable_tent%26utm_medium%3Dprint%26utm_campaign%3Dgolo_launch_2026q4_sim_bay$/);
+  }
 });
 test('every page offers the iPhone app to Safari', async ({ page }) => {
   // Safari on iPhone draws the banner itself, so the tag is all the site

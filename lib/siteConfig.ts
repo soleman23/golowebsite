@@ -31,6 +31,12 @@ const APP_STORE_ID = "6827364597";
 const APP_STORE_URL = `https://apps.apple.com/us/app/golo-golf-skins-side-games/id${APP_STORE_ID}`;
 
 /**
+ * GoLo's provider token for Apple campaign links, from App Store Connect →
+ * Analytics → Campaigns. It's public: it appears in every campaign link.
+ */
+const APP_STORE_PROVIDER_TOKEN = "129215873";
+
+/**
  * The web app: the same GoLo, in a browser. It serves noindex, so linking it doesn't put it in search.
  */
 const WEB_APP_URL = "https://gologolf.netlify.app";
@@ -115,7 +121,10 @@ export const siteConfig = {
    * hosting environment could ship "On iPhone & Android" with no button.
    */
   appStoreId: APP_STORE_ID,
+  /** The plain listing: structured data, llms.txt and links in copy. */
   appStoreUrl: APP_STORE_URL,
+  /** For the store buttons' campaign link (lib/campaigns.ts appStoreCampaignUrl). */
+  appStoreProviderToken: APP_STORE_PROVIDER_TOKEN,
   /**
    * Deliberately not read from
    * NEXT_PUBLIC_GOOGLE_PLAY_URL: .env.example carried a placeholder
