@@ -437,7 +437,7 @@ existing imports kept working through the split.
 index.ts        re-exports everything
 nav.ts          navLinks, footerLinks
 home.ts         landing-page stats, features, games, steps, quotes, faqs
-features.ts     the 8 feature blocks, roadmap columns, beta pricing, quick answers
+features.ts     the 8 feature blocks, roadmap columns, pricing, quick answers
 games.ts        the game roster: slug, name, desc, players, format, tags
 gameDetail.ts   per-game long-form content, keyed by slug — the source of truth
                 for which slugs get a route and a sitemap entry

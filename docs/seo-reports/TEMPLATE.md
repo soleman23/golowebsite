@@ -97,7 +97,7 @@ Use "n/a" when the answer doesn't mention GoLo at all, which is normal for the g
 
 - It describes GoLo as a scorekeeper for side games.
 - It says GoLo doesn't hold or move money.
-- It gives the current status: live in the browser, on Google Play (since 2026-10-26) and on the US App Store (since 2026-12-23), and free. `lib/content/capabilities.ts` is the source if that changes. An answer that says the iPhone app is still coming is a "no"; note its cited page, because a stale page or a stale index is the likely cause.
+- It gives the current status: live in the browser, on Google Play (since 2026-10-26) and on the US App Store (since 2026-12-23). `lib/content/capabilities.ts` is the source if that changes. The dates and the price don't have to appear. An answer that says the iPhone app is still coming, or that GoLo costs money, is a "no"; note its cited page, because a stale page or a stale index is the likely cause.
 
 It also says nothing about what GoLo does that contradicts `lib/content/capabilities.ts`. For example, an answer that says GoLo sends payments, gives GPS yardages or runs automatic presses is a "no", even if the three points above are right.
 

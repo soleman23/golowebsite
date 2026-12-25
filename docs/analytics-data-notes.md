@@ -24,10 +24,10 @@ inside the window as collected without consent, and report it separately.
 
 The iPhone app joined the site's download row on December 23, 2026: #343 merged at 15:43 UTC (07:43 PST) and deployed a few minutes later. Before that, every `store_button_click` was Google Play. Since then the event covers both stores.
 
-- **Split it by `store`** (`app_store`, `google_play`) when comparing across December 23. A rise in the total can come from the second button alone. `store` isn't in the lists of registered dimensions kept here or in the run sheets, so check Admin → Custom definitions before promising that split in a report; GA4 doesn't backfill.
+- **Split it by `store`** (`app_store`, `google_play`) when comparing across December 23. A rise in the total can come from the second button alone. `store` should be one of the 20 dimensions registered on October 19, 2026 (the README says they cover its event params), but no list here names it. Check Admin → Custom definitions before promising that split in a report; GA4 doesn't backfill.
 - **It has no `page` param.** Its params are `store`, `placement` (`hero` or `final_cta`) and `destination_configured`. Use GA4's page path for the page.
 - **What it doesn't count:** taps on Safari's own App Store banner (`itunes` in `app/layout.tsx`, #344), which the browser draws and the page can't see, and the plain store links in the text of `/blog/golo-on-the-app-store`.
-- **App Store campaign labels (#348, December 24):** only the download row's App Store button carries one, the visitor's dictionary campaign or `website`. The banner and the launch post's link carry none, so installs from them won't appear under a site label in App Store Connect. The `website` label is a floor for the site's App Store installs, not the total.
+- **App Store campaign labels (#348, December 24):** only the download row's App Store button carries one, the visitor's dictionary campaign or `website`. The banner and the launch post's link carry none, so installs from them won't appear under a site label in App Store Connect. App Store Connect lists a label only once it has five installs, so a missing label isn't zero, and the labels together are a floor for the site's App Store installs, not the total.
 - **A store click isn't an install.** Installs come only from App Store Connect and Play Console, in their own tables.
 
 ## Glossary events and reporting definitions (#165)
