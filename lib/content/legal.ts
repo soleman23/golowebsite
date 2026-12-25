@@ -184,7 +184,7 @@ const privacySections: LegalSection[] = [
   "blocks": [
     {
       "kind": "p",
-      "html": "This section applies only to the public golo.golf website, not to the Android app. Website account-free forms and analytics do not add an SDK or data flow to Android 1.2.0 (27)."
+      "html": "This section applies only to the public golo.golf website, not to GoLo’s Android app, iPhone app or web app. The website’s account-free forms and analytics do not add an SDK or data flow to any of them."
     },
     {
       "kind": "ul",
