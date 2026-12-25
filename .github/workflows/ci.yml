@@ -31,10 +31,10 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      # Majors differ on purpose (#325). checkout v5 is the Node 24 line that
-      # includes the July 2026 unsafe-checkout fix. v6 and v7 change credential
-      # storage and pull_request_target, which this workflow does not use.
-      # The SHA is v5.1.0. Dependabot updates the pin and this comment together.
+      # Majors differ on purpose (#325). checkout v7 runs on Node 24. v6 changed
+      # credential storage, and v7 blocks fork checkouts under
+      # pull_request_target; this workflow relies on neither. Dependabot updates
+      # the pin and the version beside it, not this comment.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # setup-node v5 is frozen in September 2025. v7 still accepts
