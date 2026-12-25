@@ -19,7 +19,7 @@ The unpublished `forty-rounds` post in `lib/content/blog.ts` makes claims that n
    | `group` | a private label: `G` and a number (`G1`, `G12`), never a name. `g 1` and `G01` read as `G1`. Use the same label for the same group every time; blank if unknown |
    | `group_size` | players in the round, 1–8; blank if unknown |
    | `own_team` | `y` if anyone from GoLo played in the group, `n` if not, blank if unknown |
-   | `formats` | games played, separated by `;`, from this list only: `nassau`, `skins`, `wolf`, `bingo-bango-bongo`, `best-score`, `closest-to-pin`, `longest-drive`, `birdies`, `junk`, `overall-match`, `best-ball`, `scramble`, `match-play`, `stroke-play`, `quota`. A game not on the list is `other-1`, `other-2`… (the same number for the same game every time, so different games stay distinct); blank if unknown |
+   | `formats` | games played, separated by `;`, from this list only: `nassau`, `skins`, `wolf`, `bingo-bango-bongo`, `best-score`, `closest-to-pin`, `longest-drive`, `birdies`, `junk`, `overall-match`, `best-ball`, `scramble`, `match-play`, `stroke-play`, `stableford`, `quota`. A game not on the list is `other-1`, `other-2`… (the same number for the same game every time, so different games stay distinct); blank if unknown. Greenies and sandies scored through Skins are `skins`, not `junk`. Name the round's own format (`stroke-play`, `match-play`, `stableford`) every time or never, because each one adds to the format count |
    | `app_version` | the build used, like `0.6` or `0.6.2` (one or two digits per part); blank if unknown |
    | `finished` | `y` or `n`: did the round reach a complete card **in GoLo**. A round finished on paper or in another app is `n`, with `stopped_hole` where GoLo entry stopped. Blank if the records can't tell; never guess `n`. |
    | `holes` | `9` or `18`: the round's length; blank if unknown |
@@ -35,7 +35,7 @@ The unpublished `forty-rounds` post in `lib/content/blog.ts` makes claims that n
    The summary is public, so the script lets nothing free-form through: formats must come from the list above, and versions must look like `0.4.1`. A name typed into the wrong column stops the run instead of reaching the summary.
 
 2. **Run** `node scripts/testing-summary.mjs ~/private/golo-testing-log.csv`. It checks every row and prints the summary with counts only. It refuses a path inside the repo.
-3. **Save** the output as `docs/research/testing-summary.md`, then add a "Product decisions" section by hand. One line per decision: date, what was cut or added, and why. Example: "2026-05: GPS yardages cut. Watches and lasers already cover it."
+3. **Save** the output as a new, dated file such as `docs/research/testing-log-summary-2027.md`, never over `docs/research/testing-summary.md`, then add a "Product decisions" section by hand. One line per decision: date, what was cut or added, and why. Example: "2026-05: GPS yardages cut. Watches and lasers already cover it."
 4. **Answer** the questions in the "Needs the owner" column below. A short reply on #74 is enough; an agent can then fill in the Status column.
 
 ## Numbers
