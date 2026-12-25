@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Turns the owner's private per-round testing log into the aggregated,
- * de-identified summary that SEO-16 commits as docs/research/testing-summary.md
- * (soleman23/golowebsite#74). SEO-17's article may quote only numbers this
- * prints.
+ * de-identified summary that's saved as a new, dated file in docs/research/,
+ * never over testing-summary.md (soleman23/golowebsite#74, #276). SEO-17's
+ * article may quote only numbers this prints.
  *
  *   node scripts/testing-summary.mjs ~/private/golo-testing-log.csv
  *
@@ -87,6 +87,7 @@ const FORMATS = [
   "scramble",
   "match-play",
   "stroke-play",
+  "stableford",
   "quota",
   "other",
 ];
@@ -94,9 +95,11 @@ const FORMATS = [
 // One or two digits per part, like GoLo's 0.6.2. A dotted phone number
 // (555.123.4567) has longer groups and fails, so it can't reach the summary.
 /**
- * Formats GoLo runs today, per lib/content/capabilities.ts (game-library,
- * overall-match-presses, and the scramble team handicap). The summary shows
+ * Formats GoLo runs today, per lib/content/capabilities.ts. The summary shows
  * which logged formats are in it, so the study can't imply GoLo runs the rest.
+ * "junk" isn't here: GoLo has no junk board (greenies and sandies are Skins
+ * options). scripts/test-testing-summary.mjs checks this list against the
+ * registry, so a status change there fails the test until this follows.
  */
 const IN_GOLO = new Set([
   "nassau",
@@ -107,8 +110,10 @@ const IN_GOLO = new Set([
   "closest-to-pin",
   "longest-drive",
   "birdies",
-  "junk",
   "overall-match",
+  "match-play",
+  "stroke-play",
+  "stableford",
   "scramble",
   // Teams playing best ball are in the app (lib/content/features.ts and the
   // real round on /how-it-works).
