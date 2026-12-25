@@ -175,6 +175,8 @@ const cases = {
   "the workflow listens to the same bot, and can post"() {
     const workflow = readFileSync(new URL("../.github/workflows/codex-review.yml", import.meta.url), "utf8");
     assert.ok(workflow.includes(`github.event.comment.user.id == ${CODEX_BOT_ID})`));
+    assert.match(workflow, /^ {4}types: \[created, edited\]$/m);
+    assert.doesNotMatch(workflow, /^ {2}pull_request_target:/m);
     assert.match(workflow, /^ {2}checks: write$/m);
     assert.match(workflow, /^ {10}POST_CHECK: "1"$/m);
   },
