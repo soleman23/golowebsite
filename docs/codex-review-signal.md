@@ -9,9 +9,13 @@ A check named `Codex review` that says whether Codex has finished reviewing a pu
 | Check | Means |
 |---|---|
 | `success` | Codex finished a review of this commit and its summary marks nothing unresolved |
-| `failure` | Codex finished a review of this commit and marks at least one finding unresolved |
+| `failure` | Codex finished a review of this commit, and its summary marks at least one finding on the pull request unresolved |
 | `neutral` | Not a finished review of this commit: Codex is still running, failed, hit its usage limit or read an older commit, or its summary couldn't be read |
-| no check | Nothing has been posted for this commit. **Treat it as not reviewed** |
+| no check | Nothing has been posted for this commit. **Treat it as not reviewed by Codex** |
+
+**A `failure` can be about an earlier commit.** Codex's flag covers the whole pull request, and resolving a thread doesn't change it: only Codex's next review does. On soleman23/golowebsite#258, Codex found no major issues in the last commit and the flag still said unresolved. Read the threads before treating it as a problem.
+
+GitHub may list this check under the `CI` heading. It isn't part of CI.
 
 A push doesn't start the workflow, so a new head has no check until Codex next comments. To read the state at any time, run Actions → Codex review signal with the pull request number (once this workflow is on `main`), or locally:
 
@@ -26,7 +30,7 @@ The local run prints the answer and posts nothing.
 - Only comments by `chatgpt-codex-connector[bot]` (user id `199175422`, type `Bot`) count. A person pasting the same text doesn't.
 - Only a comment that opens with Codex's summary marker is a summary. A reply that quotes one isn't.
 - The newest summary wins. If it can't be read, the result is `neutral`; an older pass is never used in its place.
-- If a security review was requested, it has to be finished, for this commit and with nothing unresolved, too.
+- If the summary says anything about a security review, that has to be finished, for this commit and with nothing unresolved, too. No security review has been seen here yet, so its shape is untested.
 
 The summary is Codex's own record. `success` isn't a count of open review threads; the ruleset's resolved-conversation rule covers those.
 

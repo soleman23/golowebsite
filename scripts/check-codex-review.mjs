@@ -39,7 +39,7 @@ async function github(path, options = {}) {
 
 async function comments() {
   const all = [];
-  for (let page = 1; page <= 10; page += 1) {
+  for (let page = 1; ; page += 1) {
     const batch = await github(
       `/repos/${repository}/issues/${pr}/comments?per_page=100&page=${page}`,
     );

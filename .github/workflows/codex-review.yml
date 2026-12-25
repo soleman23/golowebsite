@@ -8,10 +8,11 @@ name: Codex review signal
 # does not check out or run the pull request's code, and it has no secrets.
 # pull_request_target is intentionally not used.
 #
-# The check is `failure` only for findings Codex marks unresolved on this
-# commit. A running, failed or quota-limited review, or a review of an older
-# commit, is `neutral`. A push doesn't start this workflow, so a head with no
-# "Codex review" check at all hasn't been reviewed. docs/codex-review-signal.md.
+# The check is `failure` only when Codex finished reviewing this commit and
+# marks a finding on the pull request unresolved. A running, failed or
+# quota-limited review, or a review of an older commit, is `neutral`. A push
+# doesn't start this workflow, so treat a head with no "Codex review" check as
+# not reviewed by Codex. docs/codex-review-signal.md.
 
 on:
   issue_comment:

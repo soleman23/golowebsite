@@ -58,6 +58,11 @@ const cases = {
     const security = { ...completed, has_any_findings: true, has_unresolved_findings: true };
     assert.equal(judge([comment(state(completed, security))]).conclusion, "failure");
   },
+  "a failure says the flag covers the pull request, not only this commit"() {
+    const result = judge([comment(state({ ...completed, has_unresolved_findings: true }))]);
+    assert.match(result.reason, /earlier commit/);
+    assert.match(checkRunFor(head, result).output.title, /on this pull request/);
+  },
   "a running review is neutral"() {
     const result = judge([comment(state({ ...completed, status: "running" }))]);
     assert.equal(result.conclusion, "neutral");
@@ -118,6 +123,31 @@ const cases = {
       assert.match(result.reason, /couldn't be read/, broken);
     }
   },
+  "a security review that doesn't say whether findings are unresolved is neutral"() {
+    assert.equal(judge([comment(state(completed, { ...completed, has_unresolved_findings: null }))]).conclusion, "neutral");
+  },
+  "a security review in a shape we don't know is neutral"() {
+    assert.equal(judge([comment(state(completed, { ...NO_SECURITY, has_unresolved_findings: true }))]).conclusion, "neutral");
+    assert.equal(judge([comment(state(completed, "running"))]).conclusion, "neutral");
+  },
+  "a newer summary without a state marker is unreadable, not skipped"() {
+    const bare = "<!-- codex-pull-request-review-summary -->\n\n## Codex Review Summary";
+    const result = judge([comment(state(completed), EARLY), comment(bare, LATE)]);
+    assert.equal(result.conclusion, "neutral");
+    assert.match(result.reason, /couldn't be read/);
+  },
+  "a newer reply that quotes a summary doesn't replace the real one"() {
+    const quoted = `The comment said:\n\n${state({ ...completed, status: "running" })}`;
+    assert.equal(judge([comment(state(completed), EARLY), comment(quoted, LATE)]).conclusion, "success");
+  },
+  "newest means last edited, not last created"() {
+    const edited = { ...comment(state({ ...completed, status: "running" }), LATE), created_at: EARLY };
+    const created = { ...comment(state(completed), "2026-12-18T17:30:00Z") };
+    assert.equal(judge([edited, created]).conclusion, "neutral");
+  },
+  "a short head is refused even if the summary names it"() {
+    assert.equal(judge([comment(state({ ...completed, commit_sha: "abc" }))], "abc").conclusion, "neutral");
+  },
   "Windows line endings read the same"() {
     assert.equal(judge([comment(state(completed).replaceAll("\n", "\r\n"))]).conclusion, "success");
   },
@@ -134,13 +164,19 @@ const cases = {
       run({ ...completed, status: "running" }).output.title,
     ];
     assert.equal(new Set(titles).size, 3);
-    assert.match(titles[2], /not reviewed/i);
+    assert.match(titles[2], /no finished codex review/i);
   },
   "the workflow's own job isn't named like the check it posts"() {
     const workflow = readFileSync(new URL("../.github/workflows/codex-review.yml", import.meta.url), "utf8");
     const names = [...workflow.matchAll(/^ {4}name: (.+)$/gm)].map((match) => match[1].trim());
     assert.equal(names.length, 1);
     assert.notEqual(names[0], CHECK_NAME);
+  },
+  "the workflow listens to the same bot, and can post"() {
+    const workflow = readFileSync(new URL("../.github/workflows/codex-review.yml", import.meta.url), "utf8");
+    assert.ok(workflow.includes(`github.event.comment.user.id == ${CODEX_BOT_ID})`));
+    assert.match(workflow, /^ {2}checks: write$/m);
+    assert.match(workflow, /^ {10}POST_CHECK: "1"$/m);
   },
 };
 
