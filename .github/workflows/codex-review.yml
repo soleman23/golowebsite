@@ -1,0 +1,52 @@
+name: Codex review signal
+
+# Informational check for the pull request head. It is not required, and this
+# file does not change ruleset 29920662. Do not add "Codex review" to that
+# ruleset without a separate decision.
+#
+# The job checks out this workflow's ref and reads pull request comments. It
+# does not check out or run the pull request's code, and it has no secrets.
+# pull_request_target is intentionally not used.
+#
+# The check is `failure` only when Codex finished reviewing this commit and
+# marks a finding on the pull request unresolved. A running, failed or
+# quota-limited review, or a review of an older commit, is `neutral`. A push
+# doesn't start this workflow, so treat a head with no "Codex review" check as
+# not reviewed by Codex. docs/codex-review-signal.md.
+
+on:
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Pull request number
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  checks: write
+
+jobs:
+  signal:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.issue.pull_request && github.event.comment.user.id == 199175422) }}
+    name: Read Codex summary
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Judge the Codex comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.inputs.pull_request || github.event.issue.number }}
+          POST_CHECK: "1"
+        run: node scripts/check-codex-review.mjs

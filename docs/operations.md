@@ -81,7 +81,7 @@ The required job is the one in `.github/workflows/ci.yml`. It runs on every pull
 
 `Browser engines` is manual plus `15 7 * * 1`. It does not deploy. Linux WebKit is not Safari. Failure artifacts are kept seven days and only after the browser step fails.
 
-Request Codex with a comment `@codex review` on the pull request after the last push. Quote the head SHA it reviewed. A usage-limit message is not a review. Merge with `gh pr merge --merge --match-head-commit <sha>` and do not pass `--admin`.
+Request Codex with a comment `@codex review` on the pull request after the last push. Quote the head SHA it reviewed. A usage-limit message is not a review. The `Codex review` check, when there is one, says whether Codex finished reviewing the current commit; it isn't required. If there is no check, treat the commit as not reviewed by Codex (`docs/codex-review-signal.md`). Merge with `gh pr merge --merge --match-head-commit <sha>` and do not pass `--admin`.
 
 Action references are full commit SHAs, with the version in a trailing comment. Dependabot opens at most two Actions PRs and three npm PRs a week (`.github/dependabot.yml`). npm minors and patches are grouped. Every npm major is ignored, so an ungrouped major cannot take one of those three slots. Action majors can still open, up to the Actions limit. Dependabot security updates are a separate repository setting and stay disabled, so a vulnerable dependency does not open its own pull request.
 
@@ -125,7 +125,7 @@ iPhone, when someone has the device: open `https://www.golo.golf/` in Safari, co
 | Check | How |
 |---|---|
 | Availability | `/`, `/games`, `/glossary`, `/rules`, `/blog`, `/sitemap.xml`, `/robots.txt`, `/llms.txt` return 200 on `https://www.golo.golf`; the apex 308s to www. `/api/health` reports `"status":"ok"` and, when the build could read git, the merge commit as `revision`. |
-| CI and workflows | `gh run list --limit 20`: `CI` green on `main`; the Monday `Browser engines` run green, or its failure recorded; the monthly `Rules sources` run green, or its issue open with the owner. |
+| CI and workflows | `gh run list --workflow <file> --branch main --limit 5` for `ci.yml`, `browser-engines.yml` and `rules-sources.yml` (every issue or pull request comment starts a `Codex review signal` run, most of them skipped, so the plain list fills up): `CI` green on `main`; the Monday `Browser engines` run green, or its failure recorded; the monthly `Rules sources` run green, or its issue open with the owner. |
 | Issues and PRs | `gh issue list`, `gh pr list`: red CI, stale holds, review status, anything whose gate date has passed (calendar below). |
 | Dependencies | `npm audit` and `npm audit --omit=dev`. A patch or minor fix is its own PR; a major version is a migration plan for the owner. |
 | Links | `npm run lint:content` covers internal links and fragments in the content layer; run the live loop in `docs/seo-reports/rules-checkpoints.md` § F on `/rules` and `/glossary`. |
