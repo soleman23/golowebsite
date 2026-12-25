@@ -29,6 +29,10 @@ export const metadata: Metadata = {
   // pageMetadata or generateMetadata), and a page-specific value at this level
   // is inherited by any route that forgets to — a 404 included.
   ...socialDefaults,
+  // Safari on iPhone shows its own App Store banner from this tag: "View", or
+  // "Open" when the app is installed. Every route inherits it. No app-argument:
+  // the app has no links that match a page here.
+  ...(siteConfig.iosLive ? { itunes: { appId: siteConfig.appStoreId } } : null),
   // Icons are file-convention routes Next.js picks up on its own:
   // app/icon.svg (modern browsers), app/favicon.ico (crawlers and older
   // clients that request the path directly) and app/apple-icon.png (iOS

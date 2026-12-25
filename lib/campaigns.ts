@@ -161,3 +161,30 @@ export function playStoreUrl(
   url.searchParams.set("referrer", referrer);
   return url.toString();
 }
+
+/**
+ * The App Store listing URL as an Apple campaign link: the provider token,
+ * and one label (`ct`) that App Store Connect groups installs by. `mt=8`
+ * is part of the link Apple's own builder makes.
+ *
+ * The label is the landing's dictionary campaign, or "website" for everyone
+ * else, so nothing outside the dictionary reaches Apple. Apple allows 30
+ * characters (scripts/test-attribution.mjs checks every campaign ID).
+ */
+export function appStoreCampaignUrl(
+  listingUrl: string,
+  providerToken: string,
+  landing?: Partial<CampaignTags>,
+): string {
+  let url: URL;
+  try {
+    url = new URL(listingUrl);
+  } catch {
+    return listingUrl;
+  }
+  if (url.hostname !== "apps.apple.com") return listingUrl;
+  url.searchParams.set("pt", providerToken);
+  url.searchParams.set("ct", landing?.landingCampaign || "website");
+  url.searchParams.set("mt", "8");
+  return url.toString();
+}

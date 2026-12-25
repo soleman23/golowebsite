@@ -5,7 +5,7 @@
  * GOLO-379 (soleman23/golo#956): the app sections come from app-privacy.json,
  * mirrored byte-for-byte from the app repo's governing-app-privacy.md.
  * Android 1.2.0 (27) stays immutable; these words describe its actual flows.
- * Website analytics, Play campaign links, sign-up attribution and their
+ * Website analytics, store campaign links, sign-up attribution and their
  * retention/choice disclosures remain separate below. No legal counsel
  * review is claimed. Update both source copies deliberately.
  *
@@ -157,8 +157,8 @@ const privacySections: LegalSection[] = [
           "Google offers a browser add-on that blocks Google Analytics on all websites: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">Google Analytics opt-out add-on</a>.",
         ],
       },
-      { kind: "h3", text: "Links to Google Play" },
-      { kind: "p", html: "If you reach the website through one of GoLo’s own campaign links, such as the QR code on a printed table tent or the link in one of our social profiles, and then tap the Google Play button, that button’s link carries the campaign link’s names: its source, medium, and campaign (for example, <strong>table_tent</strong>, <strong>print</strong>, and <strong>golo_launch_2026q4_sim_bay</strong>). They are fixed labels GoLo chose for its own links, not information about you. Google Play uses them as an install referrer, so GoLo can see which campaigns lead to installs of the app. Because they are part of the link you choose to follow, they are passed to Google Play whether or not you allowed Google Analytics. Google receives them when you open Google Play, under Google’s own privacy policy. If you reach the website any other way, the Google Play link carries no campaign names." },
+      { kind: "h3", text: "Links to the app stores" },
+      { kind: "p", html: "If you reach the website through one of GoLo’s own campaign links, such as the QR code on a printed table tent or the link in one of our social profiles, and then tap the Google Play or App Store button, that button’s link carries the campaign link’s names. The Google Play link carries its source, medium, and campaign (for example, <strong>table_tent</strong>, <strong>print</strong>, and <strong>golo_launch_2026q4_sim_bay</strong>). The App Store link carries only the campaign, with a number that identifies GoLo’s developer account to Apple. They are fixed labels GoLo chose for its own links, not information about you. Google Play uses them as an install referrer and Apple uses them in its campaign reports, so GoLo can see which campaigns lead to installs of the app. Because they are part of the link you choose to follow, they are passed to Google Play or the App Store whether or not you allowed Google Analytics. Google receives them when you open Google Play, under Google’s own privacy policy, and Apple receives them when you open the App Store, under Apple’s. If you reach the website any other way, the Google Play link carries no campaign names, and the App Store link carries the same number and the label <strong>website</strong>." },
       { kind: "h3", text: "How long the data is kept" },
       { kind: "p", html: "GoLo keeps Google Analytics event- and user-level data available for analysis for 14 months. Google’s aggregated standard reports are not limited by that setting. To ask about or request deletion of website analytics data, email <strong><a href=\"mailto:info@golo.golf\">info@golo.golf</a></strong>. Google Analytics doesn’t identify visitors to GoLo by name, so we may need the identifier from your browser’s _ga cookie to find data about you." },
       { kind: "h3", text: "Before opt-in (October 19, 2026)" },
@@ -208,10 +208,12 @@ export const privacyDoc: LegalDoc = {
   kicker: "LEGAL",
   lead: "What the app collects, what happens when you delete your account, and the separate choices for website analytics.",
   dateLabel: "Last updated",
-  // Set to the day this version deploys (the Google Play install-referrer
-  // disclosure, after golowebsite#143; before it, golo#803, #120 and #122).
-  effective: "October 27, 2026",
-  effectiveISO: "2026-10-27",
+  // Set to the day this version deploys (the App Store campaign label, and the
+  // summary's notifications line, both December 24; before them, the Google
+  // Play install-referrer disclosure after golowebsite#143, golo#803, #120
+  // and #122).
+  effective: "December 24, 2026",
+  effectiveISO: "2026-12-24",
   entity: siteConfig.addressShort,
   intro: privacyIntro,
   short: {
@@ -225,7 +227,7 @@ export const privacyDoc: LegalDoc = {
       },
       {
         tag: "NO ADS",
-        text: "GoLo runs no ads and sends no marketing pushes. Notifications are round activity, and they're switchable.",
+        text: "GoLo runs no ads and sends no marketing pushes. Notifications are round activity, and all but round invites are switchable.",
       },
       {
         tag: "YOUR CALL",

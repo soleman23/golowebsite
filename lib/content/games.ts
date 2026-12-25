@@ -180,8 +180,8 @@ export const gamesHero = {
 };
 
 /**
- * The /games closing band. The band's own download row sits under it: Google
- * Play, and the web app for iPhone until the App Store app is out.
+ * The /games closing band. The band's own download row sits under it: the
+ * App Store and Google Play.
  */
 export const gamesFinalCta = {
   title: "Stack 'em all. Settle in seconds.",

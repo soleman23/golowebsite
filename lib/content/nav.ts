@@ -9,8 +9,7 @@ export type NavLink = { label: string; href: string };
 
 /**
  * The label on every button that sends you to /#get — the nav pill and each
- * page's CTAs. The download row is there: Google Play, the App Store's
- * "coming soon" and the web app.
+ * page's CTAs. The download row is there: the App Store and Google Play.
  */
 export const appCtaLabel = "Get the app";
 
@@ -21,8 +20,8 @@ export const appCtaLabel = "Get the app";
 export const appCtaShortLabel = "Get the app";
 
 /**
- * The closing band's default lead and fine print (FinalCTA). The Android app
- * is on Google Play; the iPhone app follows siteConfig.iosLive. Neither names
+ * The closing band's default lead and fine print (FinalCTA). Both apps are
+ * out; the iPhone half follows siteConfig.iosLive. Neither names
  * a price: pricing isn't set (see the FAQ).
  */
 export const finalCtaLead =
@@ -34,8 +33,8 @@ export const finalCtaFine = siteConfig.iosLive
   : "Android on Google Play today";
 
 /**
- * The words in the download row (components/ui/StoreButtons.tsx). Until
- * siteConfig.iosLive, the App Store slot says "coming soon" and isn't a link.
+ * The words in the download row (components/ui/StoreButtons.tsx).
+ * appStoreSoon shows only while siteConfig.iosLive is false.
  */
 export const storeButtonsCopy = {
   // Each label is the button's visible text, word for word (WCAG 2.5.3,
