@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Turns the owner's private per-round testing log into the aggregated,
- * de-identified summary that SEO-16 commits as docs/research/testing-summary.md
- * (soleman23/golowebsite#74). SEO-17's article may quote only numbers this
- * prints.
+ * de-identified summary that's saved as a new, dated file in docs/research/,
+ * never over testing-summary.md (soleman23/golowebsite#74, #276). SEO-17's
+ * article may quote only numbers this prints.
  *
  *   node scripts/testing-summary.mjs ~/private/golo-testing-log.csv
  *

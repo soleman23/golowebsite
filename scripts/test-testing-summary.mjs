@@ -98,8 +98,10 @@ const cases = {
     assert.doesNotMatch(stdout + stderr, /Pat/);
   },
   "courses and notes are never printed"() {
-    const { stdout } = run("2020-01-01,G1,4,n,skins,1.0.0,y,18,,app,n,n,y,Somewhere Links,private words");
-    assert.doesNotMatch(stdout, /Somewhere|private words|G1/);
+    const { status, stdout, stderr } = run("2020-01-01,G1,4,n,skins,1.0.0,y,18,,app,n,n,y,Somewhere Links,private words");
+    assert.equal(status, 0);
+    assert.match(stdout, /\| skins \| 1 \| yes \|/);
+    assert.doesNotMatch(stdout + stderr, /Somewhere|private words|G1/);
   },
   "an unfinished round needs the hole it stopped on"() {
     assert.equal(run("2020-01-01,G1,4,n,skins,1.0.0,n,18,,none,n,n,y,,").status, 1);
