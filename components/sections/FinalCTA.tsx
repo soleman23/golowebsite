@@ -6,9 +6,8 @@
  * - "split" (the text pages): turf backdrop, kicker + heading left, link
  *   buttons right, each firing cta_click.
  *
- * The download row is the hero's: Google Play and the App Store's "coming
- * soon" until siteConfig.iosLive (StoreButtons). The lead and fine print
- * live in lib/content/nav.ts.
+ * The download row is the hero's: the App Store and Google Play
+ * (StoreButtons). The lead and fine print live in lib/content/nav.ts.
  */
 
 import { finalCtaFine, finalCtaLead } from "@/lib/content";

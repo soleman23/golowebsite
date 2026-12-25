@@ -172,6 +172,103 @@ const blogMedia = {
 
 export const posts: Post[] = [
   {
+    slug: "golo-on-the-app-store",
+    category: "product",
+    title: "GoLo is on the App Store: iPhone, Android or the browser",
+    metaDescription:
+      "GoLo went live on the US App Store on December 23, 2026. What it needs, what it costs, who in the group has to install it, and what it doesn’t do.",
+    excerpt:
+      "The iPhone app went live on December 23. What it needs, what it costs, and why three of your four don’t have to install it.",
+    dek: "The iPhone app went live on the US App Store on December 23, 2026, two months after Android. Here is what it needs, what it costs, and what it still doesn’t do.",
+    crumb: "On the App Store",
+    author: "From the GoLo team",
+    // Listing facts (version 1.3.0, free, iOS 16.4, the US store) read from Apple's
+    // public catalog on 2026-12-23. App facts: capabilities.ts web-app,
+    // android-app, ios-app, live-follow, share-card, settle-up,
+    // overall-match-presses, game-library and gps-yardages. Handicap
+    // allowances, tees per player and the hole a press starts on are left out:
+    // the registry hadn't been checked against 1.3.0 when this was written.
+    date: "2026-12-23",
+    readMins: 2,
+    hero: {
+      src: blogMedia.bunkerFairway,
+      og: "/images/blog/golo-on-the-app-store-og.jpg",
+      alt: "A raked bunker curving along the edge of a green in low sun, the flag beyond it",
+      position: "62% 30%",
+    },
+    related: ["settle-up-screen", "first-tee-checklist", "side-games-for-beginners"],
+    published: true,
+    body: article(
+      "GoLo went live on the US App Store on December 23, 2026. Android has been on Google Play since October 26. Until now, GoLo on an iPhone meant opening it in Safari. That still works, and now there’s an app as well.",
+      [
+        {
+          id: "where",
+          title: "Where to get it",
+          paragraphs: [
+            `The iPhone app is <a href="${siteConfig.appStoreUrl}">on the App Store</a> and needs iOS 16.4 or later. The Android app is <a href="${siteConfig.googlePlayUrl}">on Google Play</a>. The <a href="${siteConfig.webAppUrl}">browser version</a> runs on either phone with nothing to install. All three use the same account.`,
+            "The iPhone listing is on the US App Store. If you can’t see it where you are, use the browser version.",
+          ],
+          blocks: [
+            {
+              kind: "atAGlance",
+              title: "GOLO ON IPHONE, AT A GLANCE",
+              items: [
+                { label: "WHERE", value: "The US App Store" },
+                { label: "NEEDS", value: "iOS 16.4 or later" },
+                { label: "COSTS", value: "Free: no ads, no in-app purchases" },
+                { label: "ACCOUNT", value: "The same one as Android and the browser" },
+              ],
+            },
+          ],
+        },
+        {
+          id: "who-needs-it",
+          title: "One of you needs it. The rest can play golf.",
+          paragraphs: [
+            "One person keeps the card, or one per team in a scramble. Everybody else can leave the phone in the bag. Anyone signed in can join the round and follow it live, and a player without an account goes in as a guest with a name and an index.",
+            "When the last putt drops, GoLo nets every game into one number per player, then a short list of who owes whom. The share card puts that list in the group chat, so the three who installed nothing still see how it came out.",
+          ],
+        },
+        {
+          id: "not-yet",
+          title: "What it doesn’t do",
+          blocks: [
+            {
+              kind: "cardGrid",
+              items: [
+                { title: "Move money", body: "GoLo keeps the tally. It never holds, sends or processes a dollar. You settle up outside the app, the way your group already does." },
+                { title: "Let everyone enter scores", body: "One scorer enters the card. Four people each keeping their own isn’t built yet." },
+                { title: "Press for you", body: "Presses are on the Overall Match, from two down, and the scorer enters them. Nothing opens on its own, and the Nassau doesn’t take them." },
+                { title: "Measure yardages", body: "There are no GPS distances. Each hole shows the yardage from the course’s card." },
+              ],
+            },
+            { kind: "p", html: "The full list of what works today is on <a href=\"/features\">features</a>." },
+          ],
+        },
+        {
+          id: "first-round",
+          title: "Before your first round with it",
+          paragraphs: [
+            "Set up the round before you’re standing on the tee: course, tees, players, then the games and what each one is worth. Agree the amounts out loud. <a href=\"/blog/first-tee-checklist\">The first-tee checklist</a> covers what to settle, and <a href=\"/how-it-works\">how it works</a> follows one round from setup to settle-up.",
+            "If something breaks or a number looks wrong, <a href=\"/contact\">tell us</a>. Include the hole and the game, and we can look for it.",
+          ],
+          blocks: [
+            {
+              kind: "summary",
+              title: "THE SHORT VERSION",
+              items: [
+                "GoLo is on the US App Store for iPhone, on Google Play for Android, and in any phone browser, with one account.",
+                "It’s free, with no ads and no in-app purchases.",
+                "One person in the group needs it. Everyone else can follow along or just play.",
+                "It keeps the tally. Your group settles up outside the app.",
+              ],
+            },
+          ],
+        },
+      ],
+    ),
+  },
+  {
     slug: "gimmes",
     category: "etiquette",
     title: "Gimmes in golf: when “that’s good” starts an argument",

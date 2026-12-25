@@ -181,11 +181,54 @@ const OWNER_1015 = { by: "owner", date: "2026-10-15" } as const;
 
 /**
  * The Android launch, 2026-10-26: GoLo on Google Play
- * (play.google.com/store/apps/details?id=golf.golo.app); the iPhone app waits
- * on Apple, with no date; the web app at gologolf.netlify.app is open to
+ * (play.google.com/store/apps/details?id=golf.golo.app); the web app at gologolf.netlify.app is open to
  * anyone. Relayed from soleman23/golo, where it was checked.
  */
 const OWNER_1026 = { by: "owner", date: "2026-10-26" } as const;
+
+/**
+ * The iPhone launch, 2026-12-23: GoLo 1.3.0 on the US App Store
+ * (apps.apple.com/us/app/golo-golf-skins-side-games/id6827364597), free,
+ * iPhone only, iOS 16.4 or later. An agent read the version, price and minimum
+ * iOS from Apple's public listing that day; not the owner's confirmation.
+ */
+const STORE_CHECK_1223 = {
+  by: "app-check",
+  date: "2026-12-23",
+  appVersion: "1.3.0",
+} as const;
+
+/**
+ * The 1.3.0 check (2026-12-23), asked for by the owner: golo at tag
+ * `v1.3.0+36` (233d7f3), the commit the web app was serving that day. Google
+ * Play listed 1.3.0 too; the App Store lists 1.3.0 without a build number.
+ * Source read by an agent, app not run, and not the owner's confirmation.
+ *
+ * It confirms what the checks above found for every entry that now carries it:
+ * the settle-up, Closest to Pin, Longest Drive, Bingo Bango Bongo, team-size,
+ * team-scorer, Venmo and press-sheet files hadn't changed since 1.2.1, and the
+ * changes to the other engines were read. The planned and not-offered entries
+ * that carry it were searched for again and not found; individual tees are in
+ * the code but off (src/lib/featureFlags.js MIXED_TEES_ENABLED = false).
+ * Also read again: a joined player's card is read-only, and only the organizer
+ * or a scramble team's scorer enters scores (src/pages/JoinRoundPage.jsx,
+ * src/pages/ScoringPage.jsx); each tee's par, rating and slope and the card's
+ * stroke index come with the course (src/lib/db/courses.js, SetupWizard.jsx).
+ * The earlier constants above stay as the evidence notes comments refer to.
+ *
+ * New or corrected by it: tees, Indexes and the card lock once a round has a
+ * press, a match closed by one or a locked settle-up (src/lib/
+ * teeCorrections.js); a closed match keeps its stored result
+ * (src/engines/overallPurse.js); Net or Gross is the round's, with a switch of
+ * its own only on Skins (src/pages/SetupWizard.jsx); six notification switches,
+ * invites always delivered (src/lib/db/notifications.js); the Locker and home
+ * screen stats (src/pages/YouPage.jsx, src/pages/HomePage.jsx).
+ */
+const APP_CHECK_1223 = {
+  by: "app-check",
+  date: "2026-12-23",
+  appVersion: "1.3.0",
+} as const;
 
 /** The site's own wording before the registry existed, unchecked. */
 const SITE_COPY_1015 = { by: "site-copy", date: "2026-10-15" } as const;
@@ -198,7 +241,7 @@ export const capabilities = [
     status: "live",
     summary:
       "One scorer taps in each hole, or one per team in a scramble; net and gross are both kept for every player.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     roadmap: true,
   },
   {
@@ -231,7 +274,7 @@ export const capabilities = [
       "Bingo Bango Bongo isn't settled head to head: each point's value goes to its winner and every player puts in an equal share of the total awarded, so 16 of 54 points at $1 in a foursome nets +$2.50.",
       "Each Bingo Bango Bongo point has one winner: the scorer can't split or carry a tied point, and a point left unmarked costs nobody anything. Handicap strokes do not affect these manually marked points.",
     ],
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     roadmap: true,
   },
   {
@@ -248,7 +291,7 @@ export const capabilities = [
       "In a scramble, Closest to Pin and Longest Drive are still played player by player.",
       "No Texas scramble drive count and no shamble.",
     ],
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     roadmap: true,
   },
   {
@@ -261,7 +304,7 @@ export const capabilities = [
       "Exactly four players, two teams of two.",
       "Wolf isn't played in Team Play.",
     ],
-    verified: APP_CHECK_1030,
+    verified: APP_CHECK_1223,
   },
   {
     id: "round-formats",
@@ -274,7 +317,7 @@ export const capabilities = [
       "A conceded hole counts in the Overall Match, Nassau and presses; Skins and Best Score use the scores entered.",
       "Whole holes only: there is no setting for conceding a single stroke.",
     ],
-    verified: APP_CHECK_1030_FORMATS,
+    verified: APP_CHECK_1223,
   },
   {
     id: "nine-hole-rounds",
@@ -287,7 +330,7 @@ export const capabilities = [
       "This can differ from WHS Rule 6.1b: GoLo does not round half the index to a tenth first, and the front nine’s own ratings are not in the course data for an eighteen-hole course.",
       "Over nine holes a Nassau is one match, settled once, and Closest to Pin plays every par 3 on the card.",
     ],
-    verified: APP_CHECK_1030_FORMATS,
+    verified: APP_CHECK_1223,
   },
   {
     id: "overall-match-presses",
@@ -305,8 +348,9 @@ export const capabilities = [
       // APP_CHECK_1103: a press is never retired, so the two are per round.
       "Two presses a round on the game, shared by every pairing; a decided press still counts, and a press can't be taken back.",
       "When a press starts, the original match either keeps running to the last hole or settles where it stands.",
+      "A match settled that way keeps its result if a score is corrected later.",
     ],
-    verified: APP_CHECK_1103,
+    verified: APP_CHECK_1223,
     roadmap: true,
   },
   {
@@ -318,6 +362,8 @@ export const capabilities = [
     limits: [
       "Everyone gets their full course handicap; no 90% or other allowance except a scramble's team handicap, and nobody plays off the low man.",
       "One set of tees per group.",
+      "Net or Gross is set for the whole round; in a net round, Skins can be switched to Gross on its own.",
+      "The organizer can correct an Index, the tees or the card after the start, until the round has a press, a match closed by one, or a locked settle-up.",
       // Owner-confirmed 2026-11-11 against the scoring engine of production
       // web build 1.2.2 (35) (golf-app src/engines/handicap.js:183): +1.5 on
       // par-72 tees rated 71.8 / Slope 131 gives +2, strokes back on stroke
@@ -326,7 +372,7 @@ export const capabilities = [
       // Doesn't change `verified` (soleman23/golowebsite#283).
       "A plus Index is accepted: in an 18-hole net round, a plus course handicap adds strokes to the player's net score from stroke index 18, then 17, and so on.",
     ],
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     roadmap: true,
   },
   {
@@ -346,7 +392,7 @@ export const capabilities = [
       "For n players, never more than n − 1 settle-ups, but not always the fewest possible.",
       "GoLo never holds, moves or processes money.",
     ],
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     roadmap: true,
     overclaims: [
       "fewest payments",
@@ -388,7 +434,7 @@ export const capabilities = [
       "A hole nobody wins pays nothing; it doesn't carry.",
       "Par-to-win isn't checked in this game: the group decides before the scorer marks the winner. The Skins game's Greenie option does check it.",
     ],
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     // These catch par-to-win presented as something GoLo's Closest to Pin
     // game checks. Copy about the Greenie option says "par or better" instead,
     // so it doesn't trip them.
@@ -412,7 +458,7 @@ export const capabilities = [
       "A greenie still carried after the last par 3 is lost.",
       "No barkies, poleys, snakes or arnies.",
     ],
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
   },
   {
     id: "live-skins",
@@ -420,14 +466,14 @@ export const capabilities = [
     status: "live",
     summary:
       "Skins and carries build hole by hole on the scoring screen and the live leaderboard.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
   },
   {
     id: "saved-groups",
     label: "Saved groups, teams included",
     status: "live",
     summary: "Save a regular group, teams and all, and load it next round.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     roadmap: true,
   },
   {
@@ -440,21 +486,30 @@ export const capabilities = [
     // src/lib/receiptCard.js draws the course, date, games, up to six
     // settle-ups and highlights, no scores; formatRoundSummary is the text.
     // The owner's 2026-10-15 wording said "final scores".
-    verified: { by: "app-check", date: "2026-11-09", appVersion: "1.2.2" },
+    verified: APP_CHECK_1223,
     roadmap: true,
   },
   {
     id: "season-stats",
     label: "Season stats in the Locker",
     status: "live",
-    // Owner-confirmed on 2026-10-15: season and all-time net, a record per
-    // format, an overall head-to-head record, the round archive. No handicap
-    // trend, and head-to-head isn't broken down by format.
+    // The owner's answer of 2026-10-15 listed a record per format and an
+    // overall head-to-head record. Neither is in the app at 1.3.0, and a search
+    // of 1.0.0, 1.2.1 and 1.2.2 found neither, so the code wins (APP_CHECK_1223).
     summary:
-      "Season and all-time net, a record in each format, and an overall head-to-head record against each regular.",
-    limits: ["No handicap trend.", "Head-to-head isn't split by format."],
-    verified: OWNER_1015,
+      "Season and all-time net, win rate and best round, and everyone you play with ranked by net.",
+    limits: [
+      "No handicap trend.",
+      "No record per format and no head-to-head record.",
+    ],
+    verified: APP_CHECK_1223,
     roadmap: true,
+    overclaims: [
+      "record in each format",
+      "record per format",
+      "record against each",
+      "head-to-head record",
+    ],
   },
   {
     id: "live-follow",
@@ -466,7 +521,7 @@ export const capabilities = [
       "One scorer enters scores (one per team in a scramble).",
       "There's no public link for people outside the round.",
     ],
-    verified: APP_CHECK_062,
+    verified: APP_CHECK_1223,
   },
   {
     id: "guests",
@@ -476,15 +531,16 @@ export const capabilities = [
     // golo main 2237c1d (1.2.1) SetupWizard.jsx incHdcp and the hdcp stepper:
     // a guest's index starts at 12 and moves in steps of 1.0 (2026-10-30).
     limits: ["A guest’s index is set with a stepper in whole numbers."],
-    verified: APP_CHECK_062,
+    verified: APP_CHECK_1223,
   },
   {
     id: "notifications",
     label: "Round notifications",
     status: "live",
     summary:
-      "Live scoring, round activity and settle-up notifications, each switchable.",
-    verified: OWNER_1015,
+      "Live scoring, round activity, finished rounds, side-game terms, settle-up requests and crew, each with its own switch.",
+    limits: ["Invites to a round always arrive."],
+    verified: APP_CHECK_1223,
   },
   {
     id: "payment-handle",
@@ -498,7 +554,7 @@ export const capabilities = [
     // recipient with a GoLo account) and src/lib/venmo.js. The owner's
     // 2026-10-15 wording ("shown to the group at settle-up") overstated it:
     // the handle isn't on the Settle Up screen.
-    verified: { by: "app-check", date: "2026-11-09", appVersion: "1.2.2" },
+    verified: APP_CHECK_1223,
   },
   {
     id: "course-data",
@@ -508,14 +564,14 @@ export const capabilities = [
       "Pars, ratings, slopes and stroke index load from the course and tees you pick.",
     limits: ["No GPS yardages."],
     // The /how-it-works round picked Tetherow's Tan tees through 0.6.2's UI.
-    verified: APP_CHECK_062,
+    verified: APP_CHECK_1223,
   },
   {
     id: "web-app",
     label: "Runs in a browser",
     status: "live",
     summary:
-      "GoLo runs in a phone browser, iPhone included, with the same account as the Android app.",
+      "GoLo runs in a phone browser, iPhone included, with the same account as the iPhone and Android apps.",
     verified: OWNER_1026,
   },
   {
@@ -530,18 +586,18 @@ export const capabilities = [
   /* ---------------------------------------------------------- testing */
   {
     id: "ios-app",
-    label: "iPhone app",
-    // Built, not yet in the App Store: Apple's review hasn't started. Follows
-    // siteConfig.iosLive; see the note at the top of the file. It stays off
-    // the /features columns until it's live: neither "in testing with real
-    // groups" nor "on the list, not built" is true of it today.
+    label: "iPhone app on the App Store",
+    // Follows siteConfig.iosLive; see the note at the top of the file. While
+    // that's false it stays off the /features columns: neither "in testing
+    // with real groups" nor "on the list, not built" would be true of it.
     status: siteConfig.iosLive ? "live" : "testing",
     summary:
-      "The iPhone app, coming to the App Store. Until then, GoLo runs in Safari on iPhone.",
-    verified: OWNER_1026,
+      // claim-ok: the listing is public (STORE_CHECK_1223)
+      "The iPhone app, on the App Store. It needs iOS 16.4 or later.",
+    verified: STORE_CHECK_1223,
     roadmap: siteConfig.iosLive,
     // Only this capability may be excused by "coming soon" / "coming to"
-    // (scripts/check-content.mjs): it is built and waiting on the store.
+    // (scripts/check-content.mjs): it is built, and only a listing decides it.
     statusPhrases: ["coming soon", "coming to"],
     claimPhrases: [
       "iphone app",
@@ -577,7 +633,7 @@ export const capabilities = [
     label: "Everyone entering their own scores",
     status: "planned",
     summary: "Each player enters their own scores instead of one scorer.",
-    verified: APP_CHECK_062,
+    verified: APP_CHECK_1223,
     roadmap: true,
     claimPhrases: [
       "enter their own scores",
@@ -591,7 +647,7 @@ export const capabilities = [
     label: "Multi-day trip tallies",
     status: "planned",
     summary: "One running tally across a trip's rounds, settled once.",
-    verified: APP_CHECK_062,
+    verified: APP_CHECK_1223,
     roadmap: true,
     claimPhrases: [
       "trip mode",
@@ -617,7 +673,7 @@ export const capabilities = [
     label: "Automatic presses",
     status: "planned",
     summary: "Presses that open on their own at 2 down.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     claimPhrases: [
       "auto-press",
       "auto press",
@@ -630,7 +686,7 @@ export const capabilities = [
     label: "Presses on a Nassau",
     status: "planned",
     summary: "Presses on the Nassau game itself.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     claimPhrases: [
       "press on a nassau",
       "presses on a nassau",
@@ -643,7 +699,7 @@ export const capabilities = [
     label: "Handicap allowances",
     status: "planned",
     summary: "Percentage allowances such as 90%, and playing off the low man.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     claimPhrases: ["90%", "95%", "low man", "allowance"],
   },
   {
@@ -651,7 +707,7 @@ export const capabilities = [
     label: "Different tees per player",
     status: "planned",
     summary: "Players in one group on different tees.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     claimPhrases: [
       "tees per player",
       "tee per player",
@@ -664,7 +720,7 @@ export const capabilities = [
     label: "Quota game",
     status: "planned",
     summary: "A points quota game.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     claimPhrases: ["quota"],
   },
 
@@ -691,7 +747,7 @@ export const capabilities = [
     status: "not-offered",
     summary:
       "A separate board of junk side points (barkies, poleys, snakes, arnies). Greenies and sandies are Skins options, not a junk board.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     // Golf copy may still explain junk; these catch a junk board presented as
     // something GoLo has (soleman23/golowebsite#172). "log a sandie" came out
     // in #200: the scorer does flag sandies, as a Skins option.
@@ -711,7 +767,7 @@ export const capabilities = [
     limits: [
       "The Greenie and Sandie options need par or better to pay; that's part of those skins, not a rule on carried skins.",
     ],
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     // The guide can explain validation as golf; these catch it presented as
     // something GoLo applies (soleman23/golowebsite#176).
     claimPhrases: ["every validation", "validation rule", "tracks validation", "applies validation"],
@@ -722,7 +778,7 @@ export const capabilities = [
     status: "not-offered",
     summary:
       "Recording the measured distance for Closest to Pin or Longest Drive.",
-    verified: APP_CHECK_1029,
+    verified: APP_CHECK_1223,
     claimPhrases: [
       "log the distance",
       "log the yardage",
