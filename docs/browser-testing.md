@@ -86,6 +86,8 @@ The games and blog chip strips at 320 must keep the last chip outside the strip,
 
 On 15 December 2026, Node v24.21.0, `npm run test:browser:ci` ran 38 tests in 17.2s with no retries. That count is the original 26 plus these pages, the three 404 routes, and the two chip strips. A throwaway checkout that copied only pull request 318's `not-found` metadata onto this suite rendered `Page not found · GoLo`, stayed `noindex`, and still had no canonical. Those two files were not kept.
 
+The home page's App Store and Google Play buttons, in the hero and the closing band, must link to the live listings in a new tab, and each click must queue `store_button_click` with its `store` and `placement`. The test grants consent to the synthetic tag and stops the new tab from opening.
+
 ## Adding a page
 
 Add the path to `establishedPages` or `addedPages` in `tests/browser/routes.ts`. A new static page goes in `addedPages` with a heading the h1 actually contains, and `tests/browser/pages.spec.ts` picks it up from that array. A new dynamic route needs a `dynamicSamples` entry whose sample is a path a spec opens. Then run `npm run lint:browser-routes` and `npm run test:browser`. Do not keep a second copy of the route list in a spec.

@@ -2,6 +2,8 @@
 
 Marketing site for GoLo, the golf-betting scorekeeper. Next.js 15 App Router · React 18 · TypeScript · CSS Modules · Prisma/Postgres.
 
+Production holds, product truth, data handling and review rules shared by every agent: @AGENTS.md
+
 ## Non-negotiables
 
 - **CSS Modules only.** No Tailwind, no styled-components, no CSS-in-JS, no UI library. One `.module.css` beside each component.

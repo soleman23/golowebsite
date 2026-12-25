@@ -4,24 +4,23 @@
  * The download row: Google Play and App Store pills with brand glyphs and a
  * two-line label. Size variant controls height (hero = 58, final CTA = 60).
  *
- * Google Play is live, so it always links to the listing (in code, in
- * lib/siteConfig.ts), with the landing's dictionary campaign added as Play's
- * install referrer when there is one. The App Store app isn't out: until siteConfig.iosLive
- * is true its slot is a plain "Coming soon to the App Store" tile — not a
- * link, not a badge. When iosLive flips, the tile becomes the App Store link.
+ * Both link to the live listings, in code in lib/siteConfig.ts. Google Play's
+ * link also carries the landing's dictionary campaign as Play's install
+ * referrer when there is one. The App Store link is an Apple campaign link,
+ * labeled with that campaign or, without one, "website".
+ *
+ * The App Store link follows siteConfig.iosLive. If the listing is ever taken
+ * down, false turns its slot back into a "Coming soon to the App Store" tile:
+ * not a link, not a badge.
  *
  * `destination_configured: false` on store_button_click means a store link
- * fell back to "#get": a misconfiguration worth alerting on.
- *
- * The App Store link needs both iosLive and a real https URL: flipping
- * iosLive before NEXT_PUBLIC_APP_STORE_URL is set keeps the "coming soon"
- * tile instead of a pill that links back to "#get".
+ * isn't a real URL: a misconfiguration worth alerting on.
  */
 
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/lib/siteConfig";
 import { landingAttribution } from "@/lib/attribution";
-import { playStoreUrl } from "@/lib/campaigns";
+import { appStoreCampaignUrl, playStoreUrl } from "@/lib/campaigns";
 import { track } from "@/lib/analytics";
 import { storeButtonsCopy as copy } from "@/lib/content/nav";
 import styles from "./StoreButtons.module.css";
@@ -63,6 +62,12 @@ function GooglePlayGlyph({ size = 22 }: { size?: number }) {
   );
 }
 
+/** The App Store link for a landing with no campaign, which the server renders. */
+const APP_STORE_HREF = appStoreCampaignUrl(
+  siteConfig.appStoreUrl,
+  siteConfig.appStoreProviderToken,
+);
+
 type StoreButtonsProps = {
   size?: "md" | "lg";
   align?: "start" | "center";
@@ -75,13 +80,23 @@ export function StoreButtons({
   className,
 }: StoreButtonsProps) {
   const placement = size === "lg" ? "final_cta" : "hero";
-  const iosReady = siteConfig.iosLive && siteConfig.appStoreUrl.startsWith("https://");
-  // The server renders the plain listing; after hydration a landing that
+  const iosReady = siteConfig.iosLive;
+  // The server renders links with no campaign; after hydration a landing that
   // came with a dictionary campaign (the table tent's QR, a profile link)
-  // adds it as Play's install referrer (lib/campaigns.ts playStoreUrl).
+  // adds it as Play's install referrer and Apple's campaign label
+  // (lib/campaigns.ts playStoreUrl and appStoreCampaignUrl).
   const [playHref, setPlayHref] = useState<string>(siteConfig.googlePlayUrl);
+  const [appStoreHref, setAppStoreHref] = useState<string>(APP_STORE_HREF);
   useEffect(() => {
-    setPlayHref(playStoreUrl(siteConfig.googlePlayUrl, landingAttribution()));
+    const landing = landingAttribution();
+    setPlayHref(playStoreUrl(siteConfig.googlePlayUrl, landing));
+    setAppStoreHref(
+      appStoreCampaignUrl(
+        siteConfig.appStoreUrl,
+        siteConfig.appStoreProviderToken,
+        landing,
+      ),
+    );
   }, []);
   const external = (href: string) => href.startsWith("http");
   const onStoreClick = (store: "app_store" | "google_play", href: string) => {
@@ -94,11 +109,11 @@ export function StoreButtons({
   const buttonClass = `${styles.button} ${size === "lg" ? styles.lg : ""}`;
   const appStoreLink = (
     <a
-      href={siteConfig.appStoreUrl}
+      href={appStoreHref}
       className={buttonClass}
       aria-label={copy.appStore.label}
-      onClick={() => onStoreClick("app_store", siteConfig.appStoreUrl)}
-      {...(external(siteConfig.appStoreUrl)
+      onClick={() => onStoreClick("app_store", appStoreHref)}
+      {...(external(appStoreHref)
         ? { target: "_blank", rel: "noopener noreferrer" }
         : {})}
     >
@@ -112,9 +127,9 @@ export function StoreButtons({
   return (
     <div className={`${styles.row} ${align === "center" ? styles.rowCenter : ""} ${className ?? ""}`}>
       <div className={`${styles.group} ${align === "center" ? styles.center : ""}`}>
-        {/* The live store first: until the App Store app is out, its
-            "coming soon" tile follows Google Play, so on a phone, where the
-            two stack, the button that works is the one on top. */}
+        {/* A store that works comes first: without a live App Store listing
+            its tile follows Google Play, so on a phone, where the two stack,
+            the link is the one on top. */}
         {iosReady ? appStoreLink : null}
         <a
           href={playHref}
