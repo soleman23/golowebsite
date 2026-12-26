@@ -12,7 +12,7 @@ The four post-launch readings of `/glossary`, with the same definitions each tim
 |---|---|---|---|---|
 | Launch + 7 days | Thu 2026-11-05 | 2026-10-29 – 2026-11-04 (7 days) | `2026-12.md` | filed in `2026-12.md` (#229); Search Console cells final, re-read 2026-11-09 |
 | Launch + 28 days | Thu 2026-11-26 | 2026-10-29 – 2026-11-25 (28 days) | `2026-12.md` | filed in `2026-12.md` (#316) on 2026-12-15; read November 30–December 1, late against the 2026-11-26 run date |
-| Launch + 56 days | Thu 2026-12-24 | 2026-10-29 – 2026-12-23 (56 days) | `2027-01.md` | partly filed in `2027-01.md` on 2026-12-24: E and the first half of B; A, C, D and the second half of B pending until December 23 is complete |
+| Launch + 56 days | Thu 2026-12-24 | 2026-10-29 – 2026-12-23 (56 days) | `2027-01.md` | filed in `2027-01.md` on 2026-12-25; E and the first half of B read 2026-12-24, the rest 2026-12-25 with December 23 complete |
 | Launch + 90 days | Wed 2027-01-27 | 2026-10-29 – 2027-01-26 (90 days) | `2027-02.md` | pending |
 
 November 26 is Thanksgiving and December 24 is Christmas Eve. A late run keeps its window and records the day it actually ran. The dates come from `date -j -v+Nd -f %F 2026-10-29 +%F`.
@@ -153,25 +153,14 @@ The owner approved the eight expansion batches before L+28. All 166 terms were l
 
 ## Launch + 56 days: 2026-12-24
 
-**Status: partly filed in `2027-01.md` on 2026-12-24.** Window 2026-10-29 – 2026-12-23. Reads: A, B, C, D, E. Done: E (final) and B for the first 28 days (final, from the L+28 export). Still to read, keeping the window, once December 23 is complete in Search Console:
-
-1. **A:** Performance → Search results, Web, 2026-10-29 – 2026-12-23, no other filter. Export to `~/gsc/glossary-L56/property`.
-2. **B, whole window:** the same dates with Page → Exact URL `https://www.golo.golf/glossary`. Export to `~/gsc/glossary-L56/page`. Repeat with "URLs containing" `/glossary` and note any difference.
-3. **B, second half:** the exact-URL filter with 2026-11-26 – 2026-12-23. Export to `~/gsc/glossary-L56/page-half2`. The first half is already in `~/gsc/glossary-L28/page`:
-
-   ```bash
-   node scripts/gsc-groups.mjs ~/gsc/glossary-L56/page-half2 --baseline ~/gsc/glossary-L28/page
-   ```
-
-4. **C:** URL Inspection on the page, Sitemaps, and Generative AI features for the window.
-5. **D:** GA4 for the window, `localhost`, `127.0.0.1` and medium `qa` left out, `store_button_click` split by `store` if that dimension is registered. Term and destination splits start at 2026-11-06.
+**Status: filed in `2027-01.md` on 2026-12-25.** Window 2026-10-29 – 2026-12-23. Reads: A, B, C, D, E. E and B's first 28 days were read on 2026-12-24; A, C, D and the rest of B on 2026-12-25, once December 23 was complete in Search Console. The exports are in `~/gsc/glossary-L56/`: `property` (A), `page` and `contains` (B, whole window), `page-half2` (B, second half) and `ai` (Generative AI features). The first half is `~/gsc/glossary-L28/page`.
 
 - **Ranking movement:** run B twice, for 2026-10-29 – 2026-11-25 and 2026-11-26 – 2026-12-23 (28 days each), and pass the first as `--baseline` to the second. Compare `/glossary`'s position and the Glossary / definitions row.
 - **Which terms and categories draw queries:** from B's queries, list the ones that name a published term and map each to the term's slug by hand. From D, `glossary_term_open` by `term_id` and by `category`.
 - **Referral paths into guides:** `glossary_cta_click` by `destination_type` (`guide`, `post`, `page`), and `link_click` events on `/glossary` whose `link_url` starts with `/games/` or `/blog/`. GA4 sample only.
 - **Content-quality issues:** zero-result searches by category; "term missing" messages the owner received, as a count with no names or addresses; anything a reading of the cited GoLo pages turns up. Each becomes an issue link.
 
-#169 may start once this section is filed and #78's plan is in (its gate). Record whether both hold.
+#169 may start once this section is filed and #78's plan is in (its gate). Both hold once `2027-01.md`'s section is on `main` (§ Gate for #169 there).
 
 ## Launch + 90 days: 2027-01-27
 
