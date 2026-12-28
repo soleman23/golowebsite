@@ -12,7 +12,7 @@ The four post-launch readings of `/glossary`, with the same definitions each tim
 |---|---|---|---|---|
 | Launch + 7 days | Thu 2026-11-05 | 2026-10-29 – 2026-11-04 (7 days) | `2026-12.md` | filed in `2026-12.md` (#229); Search Console cells final, re-read 2026-11-09 |
 | Launch + 28 days | Thu 2026-11-26 | 2026-10-29 – 2026-11-25 (28 days) | `2026-12.md` | filed in `2026-12.md` (#316) on 2026-12-15; read November 30–December 1, late against the 2026-11-26 run date |
-| Launch + 56 days | Thu 2026-12-24 | 2026-10-29 – 2026-12-23 (56 days) | `2027-01.md` | filed in `2027-01.md` on 2026-12-25; E and the first half of B read 2026-12-24, the rest 2026-12-25 with December 23 complete |
+| Launch + 56 days | Thu 2026-12-24 | 2026-10-29 – 2026-12-23 (56 days) | `2027-01.md` | filed in `2027-01.md` (#354) on 2026-12-25; E and the first half of B read 2026-12-24, the rest 2026-12-25 with December 23 complete |
 | Launch + 90 days | Wed 2027-01-27 | 2026-10-29 – 2027-01-26 (90 days) | `2027-02.md` | pending |
 
 November 26 is Thanksgiving and December 24 is Christmas Eve. A late run keeps its window and records the day it actually ran. The dates come from `date -j -v+Nd -f %F 2026-10-29 +%F`.
@@ -153,7 +153,7 @@ The owner approved the eight expansion batches before L+28. All 166 terms were l
 
 ## Launch + 56 days: 2026-12-24
 
-**Status: filed in `2027-01.md` on 2026-12-25.** Window 2026-10-29 – 2026-12-23. Reads: A, B, C, D, E. E and B's first 28 days were read on 2026-12-24; A, C, D and the rest of B on 2026-12-25, once December 23 was complete in Search Console. The exports are in `~/gsc/glossary-L56/`: `property` (A), `page` and `contains` (B, whole window), `page-half2` (B, second half) and `ai` (Generative AI features). The first half is `~/gsc/glossary-L28/page`.
+**Status: filed in `2027-01.md` (#354) on 2026-12-25.** Window 2026-10-29 – 2026-12-23. Reads: A, B, C, D, E. E and B's first 28 days were read on 2026-12-24; A, C, D and the rest of B on 2026-12-25, once December 23 was complete in Search Console. The exports are in `~/gsc/glossary-L56/`: `property` (A), `page` and `contains` (B, whole window), `page-half2` (B, second half) and `ai` (Generative AI features). The first half is `~/gsc/glossary-L28/page`.
 
 - **Ranking movement:** run B twice, for 2026-10-29 – 2026-11-25 and 2026-11-26 – 2026-12-23 (28 days each), and pass the first as `--baseline` to the second. Compare `/glossary`'s position and the Glossary / definitions row.
 - **Which terms and categories draw queries:** from B's queries, list the ones that name a published term and map each to the term's slug by hand. From D, `glossary_term_open` by `term_id` and by `category`.
